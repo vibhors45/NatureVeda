@@ -58,3 +58,11 @@ export async function signOut() {
   if (!supabase) return NOT_CONFIGURED_ERROR;
   return supabase.auth.signOut();
 }
+
+// Returns the current signed-in user, or null if not signed in / auth not
+// configured. Used to gate features (like Nearby Stores) behind sign-in.
+export async function getCurrentUser() {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getUser();
+  return data?.user || null;
+}

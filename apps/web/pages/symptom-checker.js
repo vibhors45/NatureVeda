@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Link from "next/link";
 import NavBar from "../components/NavBar";
 import PlantImage from "../components/PlantImage";
 
@@ -167,6 +168,9 @@ export default function SymptomChecker() {
                       </p>
                     </div>
                   ))}
+                  <Link href="/nearby-stores" style={styles.nearbyLink}>
+                    Find pharmacies &amp; Ayurvedic stores near you →
+                  </Link>
                 </div>
               )}
 
@@ -412,6 +416,14 @@ const styles = {
     color: "#7A5AA8",
   },
   brandAvailability: { fontSize: 12, color: "#6B6B5E", margin: "4px 0 0 0" },
+  nearbyLink: {
+    display: "inline-block",
+    marginTop: 4,
+    fontSize: 12.5,
+    color: "#4B7A51",
+    fontWeight: 600,
+    textDecoration: "none",
+  },
   safetyNote: { color: "#946200" },
   mediumFlag: {
     marginTop: 10,

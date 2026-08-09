@@ -47,7 +47,7 @@ export default function SignIn() {
     <div>
       <NavBar />
       <div style={pageStyles.outer}>
-        <div style={pageStyles.glassCard}>
+        <div className="signin-card" style={pageStyles.glassCard}>
           <p style={pageStyles.eyebrow}>Welcome Back</p>
           <h1 style={pageStyles.title}>Sign In</h1>
           <p style={pageStyles.subtext}>
@@ -156,6 +156,15 @@ export default function SignIn() {
           </p>
         </div>
       </div>
+
+      <style jsx>{`
+        @media (max-width: 420px) {
+          .signin-card {
+            padding: 28px 20px !important;
+            border-radius: 16px !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
@@ -181,6 +190,7 @@ const pageStyles = {
     WebkitBackdropFilter: "blur(14px)",
     border: "1px solid rgba(255, 255, 255, 0.6)",
     boxShadow: "0 8px 32px rgba(75, 122, 81, 0.12)",
+    boxSizing: "border-box",
   },
   eyebrow: {
     textTransform: "uppercase",
@@ -222,6 +232,7 @@ const pageStyles = {
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
+    boxSizing: "border-box",
   },
   googleIcon: {
     display: "inline-flex",
@@ -291,6 +302,7 @@ const pageStyles = {
     fontSize: 15,
     fontWeight: 600,
     cursor: "pointer",
+    boxSizing: "border-box",
   },
   switchText: {
     cursor: "pointer",

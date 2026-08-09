@@ -12,6 +12,7 @@ const links = [
   { href: "/symptom-checker", label: "Symptom Checker" },
   { href: "/report-scanner", label: "Report Scanner" },
   { href: "/dosha-assessment", label: "Dosha Assessment" },
+  { href: "/nearby-stores", label: "Nearby Stores" },
   { href: "/signin", label: "Sign In" },
 ];
 
