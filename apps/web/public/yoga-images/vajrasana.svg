@@ -1,0 +1,9 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vajrasana pose illustration">
+<circle cx="50" cy="50" r="49" fill="#EEF3EC"/>
+<line x1="8" y1="90" x2="92" y2="90" stroke="#D97742" stroke-width="1.5" stroke-opacity="0.35" stroke-linecap="round"/>
+<polyline points="50,31 50,58" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50,58 40,70 48,80" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50,58 60,70 52,80" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50,38 43,50 40,58" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="25" r="6" fill="#D97742"/>
+</svg>

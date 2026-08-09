@@ -1,0 +1,331 @@
+[
+  {
+    "plant_name":"Tulsi",
+    "brand_product_name":"Patanjali Tulsi Ghanvati",
+    "brand":"Patanjali",
+    "product_type":"Tablet",
+    "where_to_buy":"Patanjali stores, Baidyanath outlets, and online on Amazon, 1mg, or Netmeds"
+  },
+  {
+    "plant_name":"Tulsi",
+    "brand_product_name":"Himalaya Tulsi",
+    "brand":"Himalaya Wellness",
+    "product_type":"Tablet",
+    "where_to_buy":"Himalaya stores, general pharmacies, and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Ashwagandha",
+    "brand_product_name":"Patanjali Ashwagandha Churna",
+    "brand":"Patanjali",
+    "product_type":"Powder",
+    "where_to_buy":"Patanjali stores and online on Amazon, 1mg, or Netmeds"
+  },
+  {
+    "plant_name":"Ashwagandha",
+    "brand_product_name":"Himalaya Ashwagandha",
+    "brand":"Himalaya Wellness",
+    "product_type":"Tablet",
+    "where_to_buy":"Himalaya stores, general pharmacies, and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Ashwagandha",
+    "brand_product_name":"Baidyanath Ashwagandha Churna",
+    "brand":"Baidyanath",
+    "product_type":"Powder",
+    "where_to_buy":"Baidyanath outlets and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Guduchi",
+    "brand_product_name":"Patanjali Giloy Ghanvati",
+    "brand":"Patanjali",
+    "product_type":"Tablet",
+    "where_to_buy":"Patanjali stores, Baidyanath outlets, and online on Amazon, 1mg, or Netmeds"
+  },
+  {
+    "plant_name":"Guduchi",
+    "brand_product_name":"Baidyanath Giloy Sat",
+    "brand":"Baidyanath",
+    "product_type":"Powder",
+    "where_to_buy":"Baidyanath outlets and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Neem",
+    "brand_product_name":"Patanjali Neem Ghanvati",
+    "brand":"Patanjali",
+    "product_type":"Tablet",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Neem",
+    "brand_product_name":"Himalaya Neem",
+    "brand":"Himalaya Wellness",
+    "product_type":"Tablet",
+    "where_to_buy":"Himalaya stores, general pharmacies, and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Turmeric",
+    "brand_product_name":"Patanjali Haridra Ghanvati",
+    "brand":"Patanjali",
+    "product_type":"Tablet",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Turmeric",
+    "brand_product_name":"Organic India Turmeric Formula",
+    "brand":"Organic India",
+    "product_type":"Capsule",
+    "where_to_buy":"Organic India stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Ginger",
+    "brand_product_name":"Dabur Sonth Powder",
+    "brand":"Dabur",
+    "product_type":"Powder",
+    "where_to_buy":"General pharmacies, supermarkets, and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Ginger",
+    "brand_product_name":"Zandu Pancharishta",
+    "brand":"Zandu",
+    "product_type":"Syrup",
+    "where_to_buy":"Zandu stores, general pharmacies, and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Brahmi",
+    "brand_product_name":"Patanjali Brahmi Churna",
+    "brand":"Patanjali",
+    "product_type":"Powder",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Brahmi",
+    "brand_product_name":"Himalaya Brahmi",
+    "brand":"Himalaya Wellness",
+    "product_type":"Tablet",
+    "where_to_buy":"Himalaya stores, general pharmacies, and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Triphala",
+    "brand_product_name":"Patanjali Triphala Churna",
+    "brand":"Patanjali",
+    "product_type":"Powder",
+    "where_to_buy":"Patanjali stores and online on Amazon, 1mg, or Netmeds"
+  },
+  {
+    "plant_name":"Triphala",
+    "brand_product_name":"Baidyanath Triphala Churna",
+    "brand":"Baidyanath",
+    "product_type":"Powder",
+    "where_to_buy":"Baidyanath outlets and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Guggul",
+    "brand_product_name":"Baidyanath Kaishore Guggulu",
+    "brand":"Baidyanath",
+    "product_type":"Tablet",
+    "where_to_buy":"Baidyanath outlets and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Guggul",
+    "brand_product_name":"Himalaya Guggul",
+    "brand":"Himalaya Wellness",
+    "product_type":"Tablet",
+    "where_to_buy":"Himalaya stores, general pharmacies, and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Shatavari",
+    "brand_product_name":"Patanjali Shatavari Churna",
+    "brand":"Patanjali",
+    "product_type":"Powder",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Shatavari",
+    "brand_product_name":"Himalaya Shatavari",
+    "brand":"Himalaya Wellness",
+    "product_type":"Tablet",
+    "where_to_buy":"Himalaya stores, general pharmacies, and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Aloe Vera",
+    "brand_product_name":"Patanjali Aloe Vera Juice",
+    "brand":"Patanjali",
+    "product_type":"Juice",
+    "where_to_buy":"Patanjali stores, supermarkets, and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Aloe Vera",
+    "brand_product_name":"Baidyanath Aloe Vera Juice",
+    "brand":"Baidyanath",
+    "product_type":"Juice",
+    "where_to_buy":"Baidyanath outlets and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Fenugreek",
+    "brand_product_name":"Dabur Methi Powder",
+    "brand":"Dabur",
+    "product_type":"Powder",
+    "where_to_buy":"General pharmacies, supermarkets, and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Cinnamon",
+    "brand_product_name":"Organic India Cinnamon Capsules",
+    "brand":"Organic India",
+    "product_type":"Capsule",
+    "where_to_buy":"Organic India stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Licorice",
+    "brand_product_name":"Patanjali Yashtimadhu Churna",
+    "brand":"Patanjali",
+    "product_type":"Powder",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Moringa",
+    "brand_product_name":"Patanjali Moringa Capsule",
+    "brand":"Patanjali",
+    "product_type":"Capsule",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Hibiscus",
+    "brand_product_name":"Khadi Natural Hibiscus Hair Oil",
+    "brand":"Khadi Natural",
+    "product_type":"Oil",
+    "where_to_buy":"Khadi stores, general pharmacies, and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Mint",
+    "brand_product_name":"Dabur Pudin Hara",
+    "brand":"Dabur",
+    "product_type":"Liquid\/Capsule",
+    "where_to_buy":"General pharmacies, supermarkets, and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Cardamom",
+    "brand_product_name":"Organic India Elaichi (Cardamom) Whole Spice",
+    "brand":"Organic India",
+    "product_type":"Raw herb",
+    "where_to_buy":"Organic India stores, supermarkets, and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Fennel",
+    "brand_product_name":"Dabur Saunf",
+    "brand":"Dabur",
+    "product_type":"Raw herb",
+    "where_to_buy":"General pharmacies, supermarkets, and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Papaya",
+    "brand_product_name":"Baidyanath Papaya Leaf Extract",
+    "brand":"Baidyanath",
+    "product_type":"Capsule",
+    "where_to_buy":"Baidyanath outlets and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Pomegranate",
+    "brand_product_name":"Dabur Pomegranate Juice",
+    "brand":"Dabur",
+    "product_type":"Juice",
+    "where_to_buy":"Supermarkets and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Punarnava",
+    "brand_product_name":"Patanjali Punarnava Mandur",
+    "brand":"Patanjali",
+    "product_type":"Tablet",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Manjistha",
+    "brand_product_name":"Baidyanath Manjistha Churna",
+    "brand":"Baidyanath",
+    "product_type":"Powder",
+    "where_to_buy":"Baidyanath outlets and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Haritaki",
+    "brand_product_name":"Patanjali Haritaki Churna",
+    "brand":"Patanjali",
+    "product_type":"Powder",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Bibhitaki",
+    "brand_product_name":"Baidyanath Bibhitaki Churna",
+    "brand":"Baidyanath",
+    "product_type":"Powder",
+    "where_to_buy":"Baidyanath outlets and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Arjuna",
+    "brand_product_name":"Patanjali Arjun Chhal Churna",
+    "brand":"Patanjali",
+    "product_type":"Powder",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Bael",
+    "brand_product_name":"Dabur Bael Murabba",
+    "brand":"Dabur",
+    "product_type":"Preserve",
+    "where_to_buy":"General pharmacies, supermarkets, and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Kutki",
+    "brand_product_name":"Baidyanath Kutki Churna",
+    "brand":"Baidyanath",
+    "product_type":"Powder",
+    "where_to_buy":"Baidyanath outlets and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Chirayata",
+    "brand_product_name":"Baidyanath Chirayata Churna",
+    "brand":"Baidyanath",
+    "product_type":"Powder",
+    "where_to_buy":"Baidyanath outlets and online on 1mg or Amazon"
+  },
+  {
+    "plant_name":"Sandalwood",
+    "brand_product_name":"Patanjali Chandan (Sandalwood) Powder",
+    "brand":"Patanjali",
+    "product_type":"Powder",
+    "where_to_buy":"Patanjali stores and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Rose",
+    "brand_product_name":"Dabur Gulabari Rose Water",
+    "brand":"Dabur",
+    "product_type":"Liquid",
+    "where_to_buy":"Supermarkets, general pharmacies, and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Clove",
+    "brand_product_name":"Dabur Laung (Clove) Oil",
+    "brand":"Dabur",
+    "product_type":"Oil",
+    "where_to_buy":"General pharmacies, supermarkets, and online on Amazon or 1mg"
+  },
+  {
+    "plant_name":"Black Pepper",
+    "brand_product_name":"Organic India Black Pepper Whole",
+    "brand":"Organic India",
+    "product_type":"Raw herb",
+    "where_to_buy":"Organic India stores, supermarkets, and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Coriander",
+    "brand_product_name":"Dabur Coriander Seed Powder",
+    "brand":"Dabur",
+    "product_type":"Powder",
+    "where_to_buy":"Supermarkets and online on Amazon or Big Basket"
+  },
+  {
+    "plant_name":"Amalaki Guduchi Blend",
+    "brand_product_name":"Baidyanath Amla Giloy Juice",
+    "brand":"Baidyanath",
+    "product_type":"Juice",
+    "where_to_buy":"Baidyanath outlets and online on 1mg or Amazon"
+  }
+]

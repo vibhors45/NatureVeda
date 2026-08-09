@@ -22,6 +22,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SYMPTOM_CSV = BASE_DIR / "ml" / "datasets" / "symptoms" / "symptom_remedy_pairs.csv"
 PLANTS_CSV = BASE_DIR / "ml" / "datasets" / "plants" / "metadata" / "plants.csv"
 HOMEOPATHY_CSV = BASE_DIR / "ml" / "datasets" / "homeopathy" / "homeopathy_remedies.csv"
+YOGA_CSV = BASE_DIR / "ml" / "datasets" / "yoga" / "yoga_asanas.csv"
+MARKET_BRANDS_CSV = BASE_DIR / "ml" / "datasets" / "market_brands" / "market_brands.csv"
 
 matcher = SymptomMatcher(str(SYMPTOM_CSV))
 
@@ -91,6 +93,95 @@ def _enrich_with_homeopathy(matches):
     return matches
 
 
+def _fuzzy_word_overlap(query_words: set, ref_words: set) -> int:
+    """
+    Count how many words in query_words 'match' a word in ref_words, where a
+    match means exact equality OR one word contains the other as a
+    substring (handles common word-form gaps like asleep/sleep,
+    stressed/stress, dizziness/dizzy without a full stemming library).
+    """
+    count = 0
+    for qw in query_words:
+        for rw in ref_words:
+            if qw == rw or qw in rw or rw in qw:
+                count += 1
+                break
+    return count
+
+
+def _suggest_yoga_for_match(matched_symptom: str, yoga_df: pd.DataFrame, top_k: int = 2):
+    """
+    Find yoga asanas whose 'conditions_helped' keyword list overlaps most
+    with the matched symptom text, using fuzzy (substring-tolerant) word
+    matching so near-miss word forms still connect.
+    """
+    query_words = _words(matched_symptom)
+    if not query_words:
+        return []
+
+    scored = yoga_df.copy()
+    scored["_score"] = scored["conditions_helped"].apply(
+        lambda text: _fuzzy_word_overlap(query_words, _words(str(text).replace(",", " ")))
+    )
+    scored = scored[scored["_score"] > 0].sort_values("_score", ascending=False)
+
+    return scored.head(top_k)[
+        ["name", "sanskrit_name", "dosha_effect", "benefits", "how_to", "duration", "precautions"]
+    ].to_dict(orient="records")
+
+
+def _enrich_with_yoga(matches):
+    """
+    Attach relevant yoga asana suggestions to each match. Fails safe: if
+    the yoga dataset is missing/malformed or matching throws for any
+    reason, the existing plant + homeopathy results are still returned
+    untouched rather than failing the whole request.
+    """
+    if not matches:
+        return matches
+    try:
+        yoga_df = pd.read_csv(YOGA_CSV)
+        for match in matches:
+            match["suggested_yoga"] = _suggest_yoga_for_match(
+                match.get("matched_symptom", ""), yoga_df
+            )
+    except Exception as e:
+        print("YOGA SUGGESTION ERROR (non-fatal):", type(e).__name__, str(e)[:200])
+        for match in matches:
+            match.setdefault("suggested_yoga", [])
+    return matches
+
+
+def _suggest_market_brands_for_plant(plant_name: str, brands_df: pd.DataFrame, top_k: int = 2):
+    """Find readymade branded products for a recommended plant, if any exist."""
+    if not plant_name:
+        return []
+    rows = brands_df[brands_df["plant_name"].str.lower() == str(plant_name).lower()]
+    return rows.head(top_k)[
+        ["brand_product_name", "brand", "product_type", "where_to_buy"]
+    ].to_dict(orient="records")
+
+
+def _enrich_with_market_brands(matches):
+    """
+    Attach readymade branded product suggestions for each recommended
+    plant. Fails safe, same reasoning as _enrich_with_yoga above.
+    """
+    if not matches:
+        return matches
+    try:
+        brands_df = pd.read_csv(MARKET_BRANDS_CSV)
+        for match in matches:
+            match["market_brands"] = _suggest_market_brands_for_plant(
+                match.get("recommended_plant", ""), brands_df
+            )
+    except Exception as e:
+        print("MARKET BRAND SUGGESTION ERROR (non-fatal):", type(e).__name__, str(e)[:200])
+        for match in matches:
+            match.setdefault("market_brands", [])
+    return matches
+
+
 @router.post("/check")
 def check_symptom(query: SymptomQuery):
     """
@@ -104,5 +195,7 @@ def check_symptom(query: SymptomQuery):
     if not result.get("emergency") and result.get("matches"):
         result["matches"] = _enrich_with_plant_details(result["matches"])
         result["matches"] = _enrich_with_homeopathy(result["matches"])
+        result["matches"] = _enrich_with_yoga(result["matches"])
+        result["matches"] = _enrich_with_market_brands(result["matches"])
 
     return result

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Surya Namaskar pose illustration">
+<circle cx="50" cy="50" r="49" fill="#EEF3EC"/>
+<line x1="8" y1="90" x2="92" y2="90" stroke="#B08D3D" stroke-width="1.5" stroke-opacity="0.35" stroke-linecap="round"/>
+<polyline points="46,31 46,60" fill="none" stroke="#B08D3D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="46,60 40,86" fill="none" stroke="#B08D3D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="46,60 52,86" fill="none" stroke="#B08D3D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="46,35 46,44" fill="none" stroke="#B08D3D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="46" cy="25" r="6" fill="#B08D3D"/>
+<circle cx="80" cy="20" r="7" fill="none" stroke="#B08D3D" stroke-width="2.2"/>
+<line x1="89.0" y1="20.0" x2="93.0" y2="20.0" stroke="#B08D3D" stroke-width="2" stroke-linecap="round"/>
+<line x1="86.4" y1="26.4" x2="89.2" y2="29.2" stroke="#B08D3D" stroke-width="2" stroke-linecap="round"/>
+<line x1="80.0" y1="29.0" x2="80.0" y2="33.0" stroke="#B08D3D" stroke-width="2" stroke-linecap="round"/>
+<line x1="73.6" y1="26.4" x2="70.8" y2="29.2" stroke="#B08D3D" stroke-width="2" stroke-linecap="round"/>
+<line x1="71.0" y1="20.0" x2="67.0" y2="20.0" stroke="#B08D3D" stroke-width="2" stroke-linecap="round"/>
+<line x1="73.6" y1="13.6" x2="70.8" y2="10.8" stroke="#B08D3D" stroke-width="2" stroke-linecap="round"/>
+<line x1="80.0" y1="11.0" x2="80.0" y2="7.0" stroke="#B08D3D" stroke-width="2" stroke-linecap="round"/>
+<line x1="86.4" y1="13.6" x2="89.2" y2="10.8" stroke="#B08D3D" stroke-width="2" stroke-linecap="round"/>
+</svg>

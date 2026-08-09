@@ -7,6 +7,7 @@ const links = [
   { href: "/plants", label: "Explore Plants" },
   { href: "/therapies", label: "Therapies" },
   { href: "/homeopathy", label: "Homeopathy" },
+  { href: "/yoga", label: "Yoga" },
   { href: "/scanner", label: "Plant Scanner" },
   { href: "/symptom-checker", label: "Symptom Checker" },
   { href: "/report-scanner", label: "Report Scanner" },

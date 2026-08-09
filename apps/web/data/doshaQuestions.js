@@ -198,20 +198,20 @@ export const doshaQuestions = [
     ]
   },
   {
-    "question": "When stressed",
+    "question": "When stressed, you tend to",
     "category": "Mental",
     "options": [
       {
-        "text": " you tend to",
-        "dosha": "Feel anxious, worried, overwhelmed"
+        "text": "Feel anxious, worried, overwhelmed",
+        "dosha": "Vata"
       },
       {
-        "text": " you tend to",
-        "dosha": "Feel irritable, frustrated, angry"
+        "text": "Feel irritable, frustrated, angry",
+        "dosha": "Pitta"
       },
       {
-        "text": " you tend to",
-        "dosha": "Withdraw, become quiet, avoidant"
+        "text": "Withdraw, become quiet, avoidant",
+        "dosha": "Kapha"
       }
     ]
   },

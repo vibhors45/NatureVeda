@@ -1,0 +1,10 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trikonasana pose illustration">
+<circle cx="50" cy="50" r="49" fill="#EEF3EC"/>
+<line x1="8" y1="90" x2="92" y2="90" stroke="#D97742" stroke-width="1.5" stroke-opacity="0.35" stroke-linecap="round"/>
+<polyline points="56,25 45,45" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="45,45 29,81" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="45,45 66,81" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="45,45 35,60 29,71" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56,30 66,20 72,9" fill="none" stroke="#D97742" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="61" cy="19" r="6" fill="#D97742"/>
+</svg>

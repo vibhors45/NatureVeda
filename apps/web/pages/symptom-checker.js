@@ -135,6 +135,41 @@ export default function SymptomChecker() {
                 </div>
               )}
 
+              {match.suggested_yoga && match.suggested_yoga.length > 0 && (
+                <div style={styles.yogaBox}>
+                  <p style={styles.sectionLabelYoga}>Recommended Yoga</p>
+                  {match.suggested_yoga.map((asana, j) => (
+                    <div key={j} style={styles.yogaItem}>
+                      <div style={styles.yogaItemHeader}>
+                        <strong>{asana.name}</strong>
+                        <span style={styles.durationTag}>{asana.duration}</span>
+                      </div>
+                      <p style={styles.yogaBenefits}>{asana.benefits}</p>
+                      <p style={styles.yogaHowTo}>
+                        <strong>How to:</strong> {asana.how_to}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {match.market_brands && match.market_brands.length > 0 && (
+                <div style={styles.brandBox}>
+                  <p style={styles.sectionLabelBrand}>Also Available As</p>
+                  {match.market_brands.map((product, j) => (
+                    <div key={j} style={styles.brandItem}>
+                      <div style={styles.brandItemHeader}>
+                        <strong>{product.brand_product_name}</strong>
+                        <span style={styles.brandTag}>{product.product_type}</span>
+                      </div>
+                      <p style={styles.brandAvailability}>
+                        You may check: {product.where_to_buy}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {match.severity_flag === "medium" && (
                 <p style={styles.mediumFlag}>
                   This may need closer attention — consider consulting a
@@ -306,6 +341,77 @@ const styles = {
     fontStyle: "italic",
     margin: 0,
   },
+  yogaBox: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTop: "1px solid #F0EEE6",
+  },
+  sectionLabelYoga: {
+    fontSize: 11,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+    color: "#3D6B8A",
+    fontWeight: 700,
+    marginBottom: 8,
+  },
+  yogaItem: {
+    backgroundColor: "#EEF4F8",
+    border: "1px solid #D3E3EE",
+    borderRadius: 10,
+    padding: "10px 12px",
+    marginBottom: 8,
+  },
+  yogaItemHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: 13,
+    color: "#3D3D33",
+  },
+  durationTag: {
+    fontSize: 11,
+    padding: "2px 8px",
+    borderRadius: 999,
+    backgroundColor: "#DCEAF3",
+    color: "#3D6B8A",
+  },
+  yogaBenefits: { fontSize: 12.5, color: "#6B6B5E", margin: "4px 0" },
+  yogaHowTo: { fontSize: 12, color: "#3D3D33", margin: 0, lineHeight: 1.5 },
+  brandBox: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTop: "1px solid #F0EEE6",
+  },
+  sectionLabelBrand: {
+    fontSize: 11,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+    color: "#7A5AA8",
+    fontWeight: 700,
+    marginBottom: 8,
+  },
+  brandItem: {
+    backgroundColor: "#F5F0FA",
+    border: "1px solid #E3D6F0",
+    borderRadius: 10,
+    padding: "10px 12px",
+    marginBottom: 8,
+  },
+  brandItemHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: 13,
+    color: "#3D3D33",
+  },
+  brandTag: {
+    fontSize: 11,
+    padding: "2px 8px",
+    borderRadius: 999,
+    backgroundColor: "#E9DBF5",
+    color: "#7A5AA8",
+  },
+  brandAvailability: { fontSize: 12, color: "#6B6B5E", margin: "4px 0 0 0" },
   safetyNote: { color: "#946200" },
   mediumFlag: {
     marginTop: 10,

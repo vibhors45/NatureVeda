@@ -19,6 +19,8 @@ router = APIRouter()
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 PLANTS_CSV = BASE_DIR / "ml" / "datasets" / "plants" / "metadata" / "plants.csv"
 HOMEOPATHY_CSV = BASE_DIR / "ml" / "datasets" / "homeopathy" / "homeopathy_remedies.csv"
+YOGA_CSV = BASE_DIR / "ml" / "datasets" / "yoga" / "yoga_asanas.csv"
+MARKET_BRANDS_CSV = BASE_DIR / "ml" / "datasets" / "market_brands" / "market_brands.csv"
 
 ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".docx"}
 
@@ -51,6 +53,26 @@ HOMEOPATHY_KEYWORD_MAP = {
     "hemoglobin": "weakness",
     "wbc": "fever",
     "vitamin d": "weakness",
+    "vitamin b12": "fatigue",
+}
+
+# Maps a flagged lab test to a search term against yoga_asanas.csv's
+# 'conditions_helped' column -- same keyword-routing approach as the two
+# maps above, so a flagged value also surfaces a relevant asana, not just
+# a plant/homeopathy remedy.
+YOGA_KEYWORD_MAP = {
+    "cholesterol": "heart",
+    "ldl": "heart",
+    "hdl": "heart",
+    "triglyceride": "metabolism",
+    "glucose": "metabolism",
+    "sugar": "metabolism",
+    "hba1c": "metabolism",
+    "tsh": "thyroid",
+    "thyroid": "thyroid",
+    "hemoglobin": "energy",
+    "wbc": "immunity",
+    "vitamin d": "energy",
     "vitamin b12": "fatigue",
 }
 
@@ -95,6 +117,49 @@ def _suggest_homeopathy_for_row(test_name: str, homeopathy_df: pd.DataFrame):
     ].to_dict(orient="records")
 
 
+def _suggest_yoga_for_row(test_name: str, yoga_df: pd.DataFrame):
+    test_lower = test_name.lower()
+    search_term = None
+    for keyword, term in YOGA_KEYWORD_MAP.items():
+        if keyword in test_lower:
+            search_term = term
+            break
+
+    if not search_term:
+        return []
+
+    matches = yoga_df[
+        yoga_df["conditions_helped"].str.lower().str.contains(search_term, na=False)
+    ]
+    return matches.head(2)[
+        ["name", "sanskrit_name", "dosha_effect", "benefits", "how_to", "duration", "precautions"]
+    ].to_dict(orient="records")
+
+
+def _suggest_market_brands_for_plants(suggested_plants, brands_df: pd.DataFrame):
+    """For each suggested plant on this row, attach readymade branded products if any exist."""
+    if not suggested_plants:
+        return []
+    results = []
+    seen = set()
+    for plant in suggested_plants:
+        name = plant.get("name", "")
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        rows = brands_df[brands_df["plant_name"].str.lower() == name.lower()]
+        if not rows.empty:
+            results.append(
+                {
+                    "plant_name": name,
+                    "products": rows.head(2)[
+                        ["brand_product_name", "brand", "product_type", "where_to_buy"]
+                    ].to_dict(orient="records"),
+                }
+            )
+    return results
+
+
 @router.post("/scan")
 async def scan_report(file: UploadFile = File(...)):
     """
@@ -126,6 +191,21 @@ async def scan_report(file: UploadFile = File(...)):
         if result.get("parsed_rows"):
             plants_df = pd.read_csv(PLANTS_CSV)
             homeopathy_df = pd.read_csv(HOMEOPATHY_CSV)
+            # Load these separately with their own guards: if either
+            # dataset is missing/malformed, plant + homeopathy suggestions
+            # (which already worked before this feature existed) must
+            # still be returned rather than failing the whole scan.
+            try:
+                yoga_df = pd.read_csv(YOGA_CSV)
+            except Exception as e:
+                print("YOGA CSV LOAD ERROR (non-fatal):", type(e).__name__, str(e)[:200])
+                yoga_df = None
+            try:
+                brands_df = pd.read_csv(MARKET_BRANDS_CSV)
+            except Exception as e:
+                print("MARKET BRANDS CSV LOAD ERROR (non-fatal):", type(e).__name__, str(e)[:200])
+                brands_df = None
+
             for row in result["parsed_rows"]:
                 if row["flag"] in ("high", "low"):
                     row["suggested_plants"] = _suggest_plants_for_row(
@@ -134,9 +214,29 @@ async def scan_report(file: UploadFile = File(...)):
                     row["suggested_homeopathy"] = _suggest_homeopathy_for_row(
                         row["test_name"], homeopathy_df
                     )
+                    try:
+                        row["suggested_yoga"] = (
+                            _suggest_yoga_for_row(row["test_name"], yoga_df)
+                            if yoga_df is not None
+                            else []
+                        )
+                    except Exception as e:
+                        print("YOGA ROW SUGGESTION ERROR (non-fatal):", type(e).__name__, str(e)[:200])
+                        row["suggested_yoga"] = []
+                    try:
+                        row["market_brands"] = (
+                            _suggest_market_brands_for_plants(row["suggested_plants"], brands_df)
+                            if brands_df is not None
+                            else []
+                        )
+                    except Exception as e:
+                        print("MARKET BRAND ROW SUGGESTION ERROR (non-fatal):", type(e).__name__, str(e)[:200])
+                        row["market_brands"] = []
                 else:
                     row["suggested_plants"] = []
                     row["suggested_homeopathy"] = []
+                    row["suggested_yoga"] = []
+                    row["market_brands"] = []
 
         return result
 
