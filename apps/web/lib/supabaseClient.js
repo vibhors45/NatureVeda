@@ -66,3 +66,42 @@ export async function getCurrentUser() {
   const { data } = await supabase.auth.getUser();
   return data?.user || null;
 }
+
+// Saves one row of activity history (plant scan, symptom check, report
+// scan, or dosha assessment result) for the signed-in user. Silently does
+// nothing if no one is signed in or Supabase isn't configured -- saving
+// history should never block or break the actual feature it's attached
+// to, so callers can fire-and-forget this without extra guards.
+export async function saveHistory(featureType, summary, data) {
+  if (!supabase) return { data: null, error: null };
+  const user = await getCurrentUser();
+  if (!user) return { data: null, error: null };
+
+  return supabase.from("user_history").insert({
+    user_id: user.id,
+    feature_type: featureType,
+    summary,
+    data,
+  });
+}
+
+// Fetches the signed-in user's recent activity history, most recent
+// first. Returns an empty array (not an error) if not signed in.
+export async function getHistory(limit = 20) {
+  if (!supabase) return [];
+  const user = await getCurrentUser();
+  if (!user) return [];
+
+  const { data, error } = await supabase
+    .from("user_history")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error("Failed to fetch history:", error.message);
+    return [];
+  }
+  return data || [];
+}

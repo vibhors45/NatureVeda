@@ -1,16 +1,27 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import NavBar from "../components/NavBar";
+import { getCurrentUser, getHistory } from "../lib/supabaseClient";
 
 const STORAGE_KEY = "natureveda_garden";
 
-// Honest empty-state dashboard: no fabricated activity or points, since
-// there's no backend tracking real usage yet. Real garden data is read
-// from the same localStorage key My Garden writes to, so the two pages
-// stay in sync instead of showing two different, disconnected lists.
+const FEATURE_LABELS = {
+  plant_scan: "Plant Scan",
+  symptom_check: "Symptom Check",
+  report_scan: "Report Scan",
+  dosha_assessment: "Dosha Assessment",
+};
+
+// Honest empty-state dashboard: no fabricated activity or points. Garden
+// data comes from the same localStorage key My Garden writes to, and
+// Activity History comes from Supabase (real signed-in user data) --
+// both are only ever real, never mocked.
 export default function Dashboard() {
   const [tab, setTab] = useState("overview");
   const [garden, setGarden] = useState([]);
+  const [user, setUser] = useState(undefined); // undefined = checking, null = signed out
+  const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -21,6 +32,18 @@ export default function Dashboard() {
         setGarden([]);
       }
     }
+
+    getCurrentUser().then((u) => {
+      setUser(u);
+      if (u) {
+        getHistory(20).then((h) => {
+          setHistory(h);
+          setHistoryLoading(false);
+        });
+      } else {
+        setHistoryLoading(false);
+      }
+    });
   }, []);
 
   const plantsGrowing = garden.filter((p) => p.status === "Growing").length;
@@ -44,7 +67,7 @@ export default function Dashboard() {
         </div>
 
         <div style={styles.tabRow}>
-          {["overview", "garden"].map((t) => (
+          {["overview", "garden", "history"].map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -105,6 +128,55 @@ export default function Dashboard() {
                 </div>
               ))
             )}
+          </div>
+        )}
+
+        {tab === "history" && (
+          <div style={styles.card}>
+            <h3 style={styles.cardTitle}>Activity History</h3>
+
+            {user === undefined && (
+              <p style={styles.emptyText}>Checking sign-in status...</p>
+            )}
+
+            {user === null && (
+              <p style={styles.emptyText}>
+                Sign in to save and view your scan, symptom check, report
+                scan, and dosha assessment history.{" "}
+                <Link href="/signin" style={styles.inlineLink}>
+                  Sign In
+                </Link>
+                .
+              </p>
+            )}
+
+            {user && historyLoading && (
+              <p style={styles.emptyText}>Loading your history...</p>
+            )}
+
+            {user && !historyLoading && history.length === 0 && (
+              <p style={styles.emptyText}>
+                No activity saved yet. Try a plant scan, symptom check,
+                report scan, or dosha assessment — results save here
+                automatically while you're signed in.
+              </p>
+            )}
+
+            {user &&
+              !historyLoading &&
+              history.map((entry) => (
+                <div key={entry.id} style={styles.historyRow}>
+                  <div>
+                    <span style={styles.historyFeatureTag}>
+                      {FEATURE_LABELS[entry.feature_type] || entry.feature_type}
+                    </span>
+                    <p style={styles.historySummary}>{entry.summary}</p>
+                  </div>
+                  <span style={styles.historyDate}>
+                    {new Date(entry.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+              ))}
           </div>
         )}
       </div>

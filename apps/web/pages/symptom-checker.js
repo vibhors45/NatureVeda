@@ -2,6 +2,7 @@ import { useState } from "react";
 import Link from "next/link";
 import NavBar from "../components/NavBar";
 import PlantImage from "../components/PlantImage";
+import { saveHistory } from "../lib/supabaseClient";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
 
@@ -29,6 +30,16 @@ export default function SymptomChecker() {
       if (!res.ok) throw new Error(`Server error (${res.status})`);
       const data = await res.json();
       setResult(data);
+
+      // Fire-and-forget: save to the signed-in user's history.
+      if (!data?.emergency && data?.matches?.length > 0) {
+        const top = data.matches[0];
+        saveHistory(
+          "symptom_check",
+          `Checked: "${input.trim()}" → matched "${top.matched_symptom}"`,
+          data
+        ).catch((e) => console.error("Failed to save symptom check history:", e));
+      }
     } catch (err) {
       setError(
         "Couldn't reach the symptom checker service. Make sure the backend " +

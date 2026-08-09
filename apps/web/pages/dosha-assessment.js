@@ -2,6 +2,7 @@ import { useState } from "react";
 import NavBar from "../components/NavBar";
 import { doshaQuestions } from "../data/doshaQuestions";
 import wellnessPlans from "../data/dosha_wellness_plans.json";
+import { saveHistory } from "../lib/supabaseClient";
 
 const DOSHAS = ["Vata", "Pitta", "Kapha"];
 
@@ -31,7 +32,22 @@ export default function DoshaAssessment() {
     if (step + 1 < totalQuestions) {
       setStep(step + 1);
     } else {
-      setResult(calculateResult(updatedAnswers));
+      const finalResult = calculateResult(updatedAnswers);
+      setResult(finalResult);
+
+      // Fire-and-forget: save to the signed-in user's history.
+      if (!finalResult.noScoreableAnswers) {
+        const label = finalResult.isTridoshic
+          ? "Tridoshic"
+          : finalResult.secondary
+          ? `${finalResult.primary}-${finalResult.secondary}`
+          : finalResult.primary;
+        saveHistory(
+          "dosha_assessment",
+          `Assessment result: ${label}`,
+          finalResult
+        ).catch((e) => console.error("Failed to save dosha assessment history:", e));
+      }
     }
   }
 

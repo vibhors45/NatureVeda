@@ -2,6 +2,7 @@ import { useState } from "react";
 import Link from "next/link";
 import NavBar from "../components/NavBar";
 import PlantImage from "../components/PlantImage";
+import { saveHistory } from "../lib/supabaseClient";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
 
@@ -36,6 +37,18 @@ export default function ReportScanner() {
       });
       const data = await res.json();
       setResult(data);
+
+      // Fire-and-forget: save to the signed-in user's history.
+      if (data?.parsed_rows?.length > 0) {
+        const flaggedCount = data.parsed_rows.filter(
+          (r) => r.flag === "high" || r.flag === "low"
+        ).length;
+        saveHistory(
+          "report_scan",
+          `Scanned report — ${data.parsed_rows.length} values read, ${flaggedCount} flagged`,
+          data
+        ).catch((e) => console.error("Failed to save report scan history:", e));
+      }
     } catch (err) {
       setError(
         "Couldn't reach the report scanning service. Make sure the backend " +

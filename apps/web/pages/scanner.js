@@ -1,6 +1,7 @@
 import { useState } from "react";
 import NavBar from "../components/NavBar";
 import PlantImage from "../components/PlantImage";
+import { saveHistory } from "../lib/supabaseClient";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
 
@@ -61,6 +62,17 @@ export default function PlantScanner() {
 
       const data = await res.json();
       setResult(data);
+
+      // Fire-and-forget: save to the signed-in user's history. Never
+      // blocks or breaks the scan result itself if this fails (e.g. not
+      // signed in, or Supabase not configured yet).
+      if (data?.success && data?.result?.plant) {
+        saveHistory(
+          "plant_scan",
+          `Identified: ${data.result.plant} (${data.result.confidence}% confidence)`,
+          data.result
+        ).catch((e) => console.error("Failed to save scan history:", e));
+      }
     } catch (err) {
       clearTimeout(timeoutId);
       console.error("Plant scanner request failed:", err);
