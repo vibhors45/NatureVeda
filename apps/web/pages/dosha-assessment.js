@@ -8,16 +8,25 @@ const DOSHAS = ["Vata", "Pitta", "Kapha"];
 export default function DoshaAssessment() {
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0); // question index
-  const [answers, setAnswers] = useState([]); // array of dosha strings, one per answered question
+  // Each entry is either a dosha string ("Vata"/"Pitta"/"Kapha") or
+  // { other: "free text" } for a question answered via "Other".
+  const [answers, setAnswers] = useState([]);
   const [result, setResult] = useState(null);
+  const [showOtherInput, setShowOtherInput] = useState(false);
+  const [otherText, setOtherText] = useState("");
 
   const totalQuestions = doshaQuestions.length;
   const currentQuestion = doshaQuestions[step];
   const progressPercent = Math.round((step / totalQuestions) * 100);
 
-  function handleAnswer(doshaTag) {
-    const updatedAnswers = [...answers, doshaTag];
+  // Records the given answer and moves to the next question (or finishes).
+  // This is the ONLY place that advances `step` -- always forward, never
+  // back, regardless of which option (including "Other") was chosen.
+  function recordAnswerAndAdvance(answerValue) {
+    const updatedAnswers = [...answers, answerValue];
     setAnswers(updatedAnswers);
+    setShowOtherInput(false);
+    setOtherText("");
 
     if (step + 1 < totalQuestions) {
       setStep(step + 1);
@@ -26,20 +35,57 @@ export default function DoshaAssessment() {
     }
   }
 
+  function handleOptionClick(option) {
+    if (option.dosha === null) {
+      // "Other" selected -- show the free-text box instead of advancing
+      // immediately, so the person can actually type their answer first.
+      setShowOtherInput(true);
+      return;
+    }
+    recordAnswerAndAdvance(option.dosha);
+  }
+
+  function handleOtherSubmit(e) {
+    e.preventDefault();
+    recordAnswerAndAdvance({ other: otherText.trim() || "(no detail given)" });
+  }
+
   function handleBack() {
     if (step > 0) {
       setAnswers(answers.slice(0, -1));
       setStep(step - 1);
+      setShowOtherInput(false);
+      setOtherText("");
     }
   }
 
   function calculateResult(allAnswers) {
+    // Only answers that are an actual dosha string count toward scoring --
+    // "Other" answers are stored as notes but excluded from the tally,
+    // since free text doesn't map cleanly to Vata/Pitta/Kapha.
+    const scored = allAnswers.filter((a) => typeof a === "string");
+    const otherNotes = allAnswers.filter((a) => typeof a === "object");
+
     const counts = { Vata: 0, Pitta: 0, Kapha: 0 };
-    allAnswers.forEach((d) => {
+    scored.forEach((d) => {
       counts[d] += 1;
     });
 
-    const total = allAnswers.length;
+    const total = scored.length;
+
+    if (total === 0) {
+      // Everyone picked "Other" -- nothing to score. Rare, but handle it
+      // rather than dividing by zero.
+      return {
+        percentages: DOSHAS.map((d) => ({ dosha: d, percent: 0 })),
+        primary: null,
+        secondary: null,
+        isTridoshic: false,
+        noScoreableAnswers: true,
+        otherNotes,
+      };
+    }
+
     const percentages = DOSHAS.map((d) => ({
       dosha: d,
       percent: Math.round((counts[d] / total) * 100),
@@ -55,6 +101,8 @@ export default function DoshaAssessment() {
       primary: first.dosha,
       secondary: isDualDosha ? second.dosha : null,
       isTridoshic,
+      noScoreableAnswers: false,
+      otherNotes,
     };
   }
 
@@ -62,6 +110,8 @@ export default function DoshaAssessment() {
     setStep(0);
     setAnswers([]);
     setResult(null);
+    setShowOtherInput(false);
+    setOtherText("");
   }
 
   // --- Intro screen ---
@@ -71,9 +121,10 @@ export default function DoshaAssessment() {
         <NavBar />
         <h1 style={styles.heading}>Discover Your Dosha</h1>
         <p style={styles.subtext}>
-          Answer 20 quick questions about your body, mind, and lifestyle to
-          uncover your unique Ayurvedic constitution (Prakriti), and get a
-          wellness plan tailored to you.
+          Answer {totalQuestions} quick questions about your body, mind, and
+          lifestyle to uncover your unique Ayurvedic constitution (Prakriti),
+          and get a wellness plan tailored to you. If none of the options
+          quite fit, you can describe your own answer instead.
         </p>
         <button style={styles.primaryButton} onClick={() => setStarted(true)}>
           Start Assessment
@@ -84,7 +135,7 @@ export default function DoshaAssessment() {
 
   // --- Results screen ---
   if (result) {
-    const planKey = result.isTridoshic ? null : result.primary;
+    const planKey = result.noScoreableAnswers || result.isTridoshic ? null : result.primary;
     const plan = planKey ? wellnessPlans[planKey] : null;
 
     return (
@@ -92,7 +143,14 @@ export default function DoshaAssessment() {
         <NavBar />
         <h1 style={styles.heading}>Your Constitution</h1>
 
-        {result.isTridoshic ? (
+        {result.noScoreableAnswers ? (
+          <p style={styles.resultHeadline}>
+            You described every answer in your own words, so there isn't
+            enough to calculate a dosha breakdown from. Your notes are saved
+            below — consider retaking the assessment using the standard
+            options for at least a few questions to get a wellness plan.
+          </p>
+        ) : result.isTridoshic ? (
           <p style={styles.resultHeadline}>You are Tridoshic — a balanced mix of all three doshas.</p>
         ) : (
           <p style={styles.resultHeadline}>
@@ -101,19 +159,32 @@ export default function DoshaAssessment() {
           </p>
         )}
 
-        <div style={styles.barChart}>
-          {result.percentages.map(({ dosha, percent }) => (
-            <div key={dosha} style={{ marginBottom: 12 }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span>{dosha}</span>
-                <span>{percent}%</span>
+        {!result.noScoreableAnswers && (
+          <div style={styles.barChart}>
+            {result.percentages.map(({ dosha, percent }) => (
+              <div key={dosha} style={{ marginBottom: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>{dosha}</span>
+                  <span>{percent}%</span>
+                </div>
+                <div style={styles.barTrack}>
+                  <div style={{ ...styles.barFill, width: `${percent}%` }} />
+                </div>
               </div>
-              <div style={styles.barTrack}>
-                <div style={{ ...styles.barFill, width: `${percent}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
+
+        {result.otherNotes && result.otherNotes.length > 0 && (
+          <div style={styles.otherNotesBox}>
+            <h3 style={styles.smallHeading}>Your Own Notes</h3>
+            {result.otherNotes.map((note, i) => (
+              <p key={i} style={styles.otherNoteItem}>
+                "{note.other}"
+              </p>
+            ))}
+          </div>
+        )}
 
         {plan && (
           <div style={styles.planSection}>
@@ -139,7 +210,7 @@ export default function DoshaAssessment() {
           </div>
         )}
 
-        {result.isTridoshic && (
+        {!result.noScoreableAnswers && result.isTridoshic && (
           <p style={styles.subtext}>
             Since your constitution is balanced across all three doshas, focus
             on maintaining overall routine consistency and observe which
@@ -168,16 +239,32 @@ export default function DoshaAssessment() {
       <h2 style={styles.heading}>{currentQuestion.question}</h2>
 
       <div style={styles.optionsList}>
-        {currentQuestion.options.map((option) => (
+        {currentQuestion.options.map((option, idx) => (
           <button
-            key={option.text}
+            key={`${step}-${idx}`}
             style={styles.optionButton}
-            onClick={() => handleAnswer(option.dosha)}
+            onClick={() => handleOptionClick(option)}
           >
             {option.text}
           </button>
         ))}
       </div>
+
+      {showOtherInput && (
+        <form onSubmit={handleOtherSubmit} style={styles.otherForm}>
+          <textarea
+            autoFocus
+            value={otherText}
+            onChange={(e) => setOtherText(e.target.value)}
+            placeholder="Describe your answer in your own words..."
+            style={styles.otherTextarea}
+            rows={3}
+          />
+          <button type="submit" style={styles.primaryButtonSmall}>
+            Continue
+          </button>
+        </form>
+      )}
 
       {step > 0 && (
         <button style={styles.backButton} onClick={handleBack}>
@@ -210,6 +297,16 @@ const styles = {
     fontSize: 16,
     cursor: "pointer",
   },
+  primaryButtonSmall: {
+    padding: "10px 20px",
+    backgroundColor: "#2d5a3d",
+    color: "#fff",
+    border: "none",
+    borderRadius: 999,
+    fontSize: 14,
+    cursor: "pointer",
+    marginTop: 8,
+  },
   secondaryButton: {
     padding: "12px 24px",
     backgroundColor: "transparent",
@@ -238,7 +335,27 @@ const styles = {
     backgroundColor: "#fafafa",
     fontSize: 15,
     cursor: "pointer",
+    boxSizing: "border-box",
+    width: "100%",
   },
+  otherForm: { marginTop: 16 },
+  otherTextarea: {
+    width: "100%",
+    padding: 14,
+    borderRadius: 12,
+    border: "1px solid #ddd",
+    fontSize: 15,
+    fontFamily: "inherit",
+    boxSizing: "border-box",
+    resize: "vertical",
+  },
+  otherNotesBox: {
+    marginTop: 16,
+    padding: 16,
+    backgroundColor: "#f6f4ee",
+    borderRadius: 12,
+  },
+  otherNoteItem: { fontStyle: "italic", color: "#555", marginBottom: 6 },
   progressTrack: {
     height: 6,
     backgroundColor: "#eee",
