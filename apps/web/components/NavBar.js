@@ -1,181 +1,214 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-const links = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/my-garden", label: "My Garden" },
-  { href: "/plants", label: "Explore Plants" },
-  { href: "/therapies", label: "Therapies" },
-  { href: "/homeopathy", label: "Homeopathy" },
-  { href: "/yoga", label: "Yoga" },
-  { href: "/scanner", label: "Plant Scanner" },
-  { href: "/symptom-checker", label: "Symptom Checker" },
-  { href: "/report-scanner", label: "Report Scanner" },
-  { href: "/dosha-assessment", label: "Dosha Assessment" },
-  { href: "/nearby-stores", label: "Nearby Stores" },
-  { href: "/signin", label: "Sign In" },
+// Every feature lives as a section on the homepage. These ids must match
+// the `id` of each section in pages/index.js.
+export const FEATURES = [
+  { id: "plant-scanner", label: "Plant Scanner" },
+  { id: "symptom-checker", label: "Symptom Checker" },
+  { id: "report-scanner", label: "Report Scanner" },
+  { id: "dosha-assessment", label: "Dosha Assessment" },
+  { id: "explore-plants", label: "Explore Plants" },
+  { id: "yoga", label: "Yoga" },
+  { id: "therapies", label: "Therapies" },
+  { id: "homeopathy", label: "Homeopathy" },
+  { id: "nearby-stores", label: "Nearby Stores" },
+  { id: "dashboard", label: "Dashboard & My Garden" },
 ];
 
 export default function NavBar() {
-  const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  // Close the desktop dropdown on outside click or Escape.
+  useEffect(() => {
+    function onDown(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setMobileOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  function closeAll() {
+    setMenuOpen(false);
+    setMobileOpen(false);
+  }
 
   return (
-    <nav className="nav-bar" style={styles.nav}>
-      <div style={styles.topRow}>
-        <Link href="/" style={styles.logoWrap} onClick={() => setOpen(false)}>
-          {/* Add the logo file at apps/web/public/logo.png and it will
-              appear automatically -- hides itself if missing so it
-              never shows a broken-image icon in the meantime. */}
+    <nav className="nv-nav">
+      <div className="nv-row">
+        <Link href="/" className="nv-logo" onClick={closeAll}>
           <img
             src="/logo.png"
             alt=""
-            style={styles.logoImg}
+            width="32"
+            height="32"
             onError={(e) => {
               e.currentTarget.style.display = "none";
             }}
           />
-          <span style={styles.logo}>NatureVeda</span>
+          <span>NatureVeda</span>
         </Link>
 
-        {/* Desktop links -- hidden on mobile via CSS below */}
-        <div className="nav-links-desktop" style={styles.linksWrap}>
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="nav-link" style={styles.link}>
-              {link.label}
-            </Link>
-          ))}
+        <div className="nv-desktop">
+          <Link href="/" className="nv-link" onClick={closeAll}>
+            Home
+          </Link>
+
+          <div className="nv-dropdown" ref={menuRef}>
+            <button
+              className="nv-link nv-trigger"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-haspopup="true"
+            >
+              Features
+              <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"
+                style={{ marginLeft: 6, transform: menuOpen ? "rotate(180deg)" : "none", transition: "transform .15s" }}>
+                <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            {menuOpen && (
+              <div className="nv-panel" role="menu">
+                {FEATURES.map((f) => (
+                  <Link key={f.id} href={`/#${f.id}`} className="nv-item" role="menuitem" onClick={closeAll}>
+                    {f.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <Link href="/dashboard" className="nv-link" onClick={closeAll}>
+            Dashboard
+          </Link>
+          <Link href="/signin" className="nv-signin" onClick={closeAll}>
+            Sign In
+          </Link>
         </div>
 
-        {/* Hamburger -- hidden on desktop via CSS below */}
         <button
-          className="nav-hamburger"
-          style={styles.hamburger}
-          onClick={() => setOpen((v) => !v)}
+          className="nv-burger"
+          onClick={() => setMobileOpen((v) => !v)}
           aria-label="Toggle menu"
-          aria-expanded={open}
+          aria-expanded={mobileOpen}
         >
-          <span style={{ ...styles.hamburgerBar, ...(open ? styles.hamburgerBarTop : {}) }} />
-          <span style={{ ...styles.hamburgerBar, ...(open ? styles.hamburgerBarHide : {}) }} />
-          <span style={{ ...styles.hamburgerBar, ...(open ? styles.hamburgerBarBottom : {}) }} />
+          <span className={mobileOpen ? "x1" : ""} />
+          <span className={mobileOpen ? "x2" : ""} />
+          <span className={mobileOpen ? "x3" : ""} />
         </button>
       </div>
 
-      {/* Mobile dropdown menu -- only rendered on small screens (CSS-controlled) */}
-      <div
-        className="nav-links-mobile"
-        style={{
-          ...styles.mobileMenu,
-          maxHeight: open ? 600 : 0,
-        }}
-      >
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            style={styles.mobileLink}
-            onClick={() => setOpen(false)}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </div>
+      {mobileOpen && (
+        <div className="nv-mobile">
+          <p className="nv-mobile-head">Features</p>
+          {FEATURES.map((f) => (
+            <Link key={f.id} href={`/#${f.id}`} className="nv-mobile-link" onClick={closeAll}>
+              {f.label}
+            </Link>
+          ))}
+          <div className="nv-mobile-foot">
+            <Link href="/dashboard" className="nv-mobile-link" onClick={closeAll}>Dashboard</Link>
+            <Link href="/signin" className="nv-mobile-signin" onClick={closeAll}>Sign In</Link>
+          </div>
+        </div>
+      )}
 
-      <style jsx>{`
-        .nav-hamburger {
-          display: none;
+      <style jsx global>{`
+        @media (prefers-reduced-motion: no-preference) {
+          html { scroll-behavior: smooth; }
         }
-        @media (max-width: 860px) {
-          .nav-links-desktop {
-            display: none !important;
-          }
-          .nav-hamburger {
-            display: flex !important;
-          }
+        .nv-nav {
+          position: sticky; top: 0; z-index: 50;
+          background: #fff; border-bottom: 1px solid #EEEBE2;
+          font-family: sans-serif;
         }
-        @media (min-width: 861px) {
-          .nav-links-mobile {
-            display: none !important;
-          }
+        .nv-row {
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 16px; padding: 12px 24px; max-width: 1200px; margin: 0 auto;
+        }
+        .nv-logo {
+          display: flex; align-items: center; gap: 8px; text-decoration: none;
+          font-family: Georgia, serif; font-size: 20px; font-weight: bold; color: #2B2B24;
+          white-space: nowrap;
+        }
+        .nv-desktop { display: flex; align-items: center; gap: 8px; }
+        .nv-link {
+          color: #3B6340; text-decoration: none; font-size: 14.5px;
+          padding: 8px 12px; border-radius: 8px; background: none; border: none;
+          cursor: pointer; font-family: inherit; display: inline-flex; align-items: center;
+        }
+        .nv-link:hover, .nv-trigger[aria-expanded="true"] { background: #EEF3EC; }
+        .nv-link:focus-visible, .nv-item:focus-visible, .nv-signin:focus-visible,
+        .nv-burger:focus-visible, .nv-mobile-link:focus-visible {
+          outline: 2px solid #4B7A51; outline-offset: 2px;
+        }
+        .nv-dropdown { position: relative; }
+        .nv-panel {
+          position: absolute; top: calc(100% + 8px); left: 0; min-width: 240px;
+          background: #fff; border: 1px solid #E4E0D5; border-radius: 12px;
+          box-shadow: 0 12px 32px rgba(43, 43, 36, 0.12); padding: 6px;
+          display: flex; flex-direction: column;
+        }
+        .nv-item {
+          padding: 10px 12px; border-radius: 8px; color: #2B2B24;
+          text-decoration: none; font-size: 14.5px;
+        }
+        .nv-item:hover { background: #EEF3EC; color: #3B6340; }
+        .nv-signin {
+          margin-left: 6px; padding: 8px 18px; border-radius: 999px;
+          background: #4B7A51; color: #fff; text-decoration: none; font-size: 14.5px;
+        }
+        .nv-signin:hover { background: #3B6340; }
+
+        .nv-burger {
+          display: none; flex-direction: column; justify-content: center; gap: 5px;
+          width: 40px; height: 40px; padding: 8px; background: none; border: none; cursor: pointer;
+        }
+        .nv-burger span {
+          display: block; height: 2px; background: #2B2B24; border-radius: 2px;
+          transition: transform .2s, opacity .2s;
+        }
+        .nv-burger .x1 { transform: translateY(7px) rotate(45deg); }
+        .nv-burger .x2 { opacity: 0; }
+        .nv-burger .x3 { transform: translateY(-7px) rotate(-45deg); }
+
+        .nv-mobile {
+          border-top: 1px solid #EEEBE2; background: #fff; padding: 8px 12px 16px;
+          max-height: calc(100vh - 64px); overflow-y: auto;
+        }
+        .nv-mobile-head { margin: 8px 12px 4px; font-size: 13px; color: #8A8A7C; }
+        .nv-mobile-link {
+          display: block; padding: 12px; color: #2B2B24; text-decoration: none;
+          font-size: 15.5px; border-radius: 8px;
+        }
+        .nv-mobile-link:active { background: #EEF3EC; }
+        .nv-mobile-foot { border-top: 1px solid #F0EEE6; margin-top: 8px; padding-top: 8px; }
+        .nv-mobile-signin {
+          display: block; margin: 8px 12px 0; padding: 12px; text-align: center;
+          background: #4B7A51; color: #fff; text-decoration: none; border-radius: 10px;
+        }
+
+        @media (max-width: 760px) {
+          .nv-desktop { display: none; }
+          .nv-burger { display: flex; }
+          .nv-row { padding: 8px 16px; }
+        }
+        @media (min-width: 761px) {
+          .nv-mobile { display: none; }
         }
       `}</style>
     </nav>
   );
 }
-
-const styles = {
-  nav: {
-    borderBottom: "1px solid #EEEBE2",
-    fontFamily: "sans-serif",
-    backgroundColor: "#FFFFFF",
-    position: "sticky",
-    top: 0,
-    zIndex: 50,
-  },
-  topRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "16px 24px",
-  },
-  logoWrap: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    textDecoration: "none",
-  },
-  logoImg: {
-    height: 32,
-    width: 32,
-    objectFit: "contain",
-  },
-  logo: {
-    fontFamily: "Georgia, serif",
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#2B2B24",
-    textDecoration: "none",
-  },
-  linksWrap: { display: "flex", gap: 24, flexWrap: "wrap", alignItems: "center" },
-  link: {
-    color: "#4B7A51",
-    textDecoration: "none",
-    fontSize: 14,
-  },
-  hamburger: {
-    flexDirection: "column",
-    justifyContent: "center",
-    gap: 5,
-    width: 32,
-    height: 32,
-    background: "none",
-    border: "none",
-    cursor: "pointer",
-    padding: 4,
-  },
-  hamburgerBar: {
-    display: "block",
-    width: "100%",
-    height: 2,
-    backgroundColor: "#2B2B24",
-    borderRadius: 2,
-    transition: "transform 0.2s ease, opacity 0.2s ease",
-  },
-  hamburgerBarTop: { transform: "translateY(7px) rotate(45deg)" },
-  hamburgerBarHide: { opacity: 0 },
-  hamburgerBarBottom: { transform: "translateY(-7px) rotate(-45deg)" },
-  mobileMenu: {
-    overflow: "hidden",
-    transition: "max-height 0.25s ease",
-    display: "flex",
-    flexDirection: "column",
-    backgroundColor: "#FFFFFF",
-    borderTop: "1px solid #EEEBE2",
-  },
-  mobileLink: {
-    padding: "14px 24px",
-    color: "#2B2B24",
-    textDecoration: "none",
-    fontSize: 15,
-    borderBottom: "1px solid #F5F3EC",
-  },
-};
