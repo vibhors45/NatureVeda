@@ -32,9 +32,9 @@ NatureVeda/
 - **Mobile**: React Native + Expo
 - **Backend**: FastAPI (Python)
 - **Database + Auth + Storage**: Supabase (Postgres, Google/email/phone auth, file storage)
-- **Plant ID model**: TensorFlow/Keras, transfer learning on MobileNetV2/EfficientNetB0
-- **Symptom matching**: Sentence-Transformers (embedding similarity)
-- **Report OCR**: Tesseract via pytesseract
+- **Plant ID model**: MobileNetV2 transfer learning (trained in Keras, served as TensorFlow Lite for low memory)
+- **Symptom matching**: TF-IDF + cosine similarity, with Hinglish/Hindi phrase mapping (no GPU or large model needed)
+- **Report OCR**: OCR.space hosted API (set `OCR_SPACE_API_KEY`) plus a custom line-aware parser
 
 ## Getting Started
 See `docs/SETUP.md` for full setup instructions.

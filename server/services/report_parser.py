@@ -37,6 +37,34 @@ RANGE_LINE = re.compile(r"(\d+\.?\d*)\s*(?:-|–|to)\s*(\d+\.?\d*)")
 LESS_GREATER_LINE = re.compile(r"[<>]\s*=?\s*(\d+\.?\d*)")
 UNIT_LINE = re.compile(r"^[A-Za-zµ%/]{1,12}$")
 
+# One-row-per-line layout, e.g. "LDL Cholesterol   152   mg/dL   < 100" or
+# "Hemoglobin 11.2 g/dL 13.0 - 17.0". Many reports (and OCR table output)
+# look like this, whereas the line-sequence logic below handles the case
+# where name, value, unit and range each land on their own line.
+INLINE_ROW = re.compile(
+    r"^(?P<name>[A-Za-z][A-Za-z0-9 ()/.,%\-]{1,50}?)\s+"
+    r"(?P<value>\d[\d,]*\.?\d*)\s*"
+    r"(?P<unit>[^\s\d<>=][^\s]{0,14})?\s+"
+    r"(?P<range>[<>]\s*=?\s*\d+\.?\d*|\d+\.?\d*\s*(?:-|–|to)\s*\d+\.?\d*)\s*"
+    r"(?P<tail>[A-Za-z/%µ]{0,12})\s*$"
+)
+
+# Letters-only strings that really are units. Anything else letters-only
+# (TSH, LDL, HDL, MCV ...) is a test name, not a unit.
+KNOWN_UNITS = {
+    "g", "mg", "ug", "mcg", "ng", "pg", "fl", "l", "dl", "ml", "iu", "miu",
+    "uiu", "u", "mmol", "meq", "mm", "hr", "sec", "cumm", "lakh", "mill",
+    "cells", "gm", "gms", "kg", "mcl", "ul", "nmol", "pmol", "mmhg",
+}
+
+
+def _is_unit(text: str) -> bool:
+    t = text.strip()
+    if not UNIT_LINE.match(t):
+        return False
+    return ("/" in t) or ("%" in t) or t.lower() in KNOWN_UNITS
+
+
 STOPWORDS = {
     "test name", "results", "result", "units", "unit", "reference range",
     "ref range", "ref. range", "bio. ref. interval", "interpretation",
@@ -100,6 +128,23 @@ def parse_report_text(raw_text: str) -> dict:
     used_range_idx = set()
 
     for i, line in enumerate(lines):
+        inline = INLINE_ROW.match(line)
+        if inline and not _is_stopword(inline.group("name")):
+            try:
+                value = float(inline.group("value").replace(",", ""))
+            except ValueError:
+                value = None
+            if value is not None:
+                ref = re.sub(r"\s+", " ", inline.group("range").strip())
+                rows.append({
+                    "test_name": inline.group("name").strip(" :-"),
+                    "result": value,
+                    "unit": inline.group("unit") or "",
+                    "reference_range": ref,
+                    "flag": _check_out_of_range(value, ref),
+                })
+                continue
+
         clean = line.replace(",", "")
         if not NUMBER_ONLY.match(clean):
             continue
@@ -116,7 +161,7 @@ def parse_report_text(raw_text: str) -> dict:
             # Skip lines that are themselves just a bare unit (e.g. a
             # leftover "mg/dL" from the previous row) -- a real test
             # name won't look like a unit on its own.
-            if UNIT_LINE.match(cand):
+            if _is_unit(cand):
                 continue
             if re.search(r"[A-Za-z]", cand) and 2 <= len(cand) <= 60:
                 test_name = cand.strip(" :-")
@@ -126,7 +171,7 @@ def parse_report_text(raw_text: str) -> dict:
 
         unit = ""
         search_start = i + 1
-        if search_start < n and UNIT_LINE.match(lines[search_start]):
+        if search_start < n and _is_unit(lines[search_start]):
             unit = lines[search_start]
             search_start += 1
 

@@ -16,6 +16,46 @@ EMERGENCY_MESSAGE = (
 # and get treated as a real match (this is what caused the false-emergency bug).
 MIN_CONFIDENCE = 0.12
 
+# An emergency row only triggers the emergency response when it is a
+# genuinely strong match. Combined with stop-word removal below, this stops
+# filler words ("i am feeling ...") from producing a false emergency.
+EMERGENCY_MIN_CONFIDENCE = 0.22
+
+# Hinglish / Hindi phrases mapped to the English wording used in the
+# symptom dataset. Longer phrases are listed first so they win over their
+# shorter parts (e.g. "sir dard" before "dard"). TF-IDF can only match words
+# it has seen, so translating common phrases up front is what makes
+# Hinglish input work.
+HINGLISH_PHRASES = [
+    ("seene mein dard", "chest pain"), ("seene me dard", "chest pain"),
+    ("sans lene mein takleef", "difficulty breathing"), ("saans lene mein takleef", "difficulty breathing"),
+    ("sans phoolna", "difficulty breathing"), ("saans phoolna", "difficulty breathing"),
+    ("sir dard", "headache"), ("sar dard", "headache"), ("sir mein dard", "headache"),
+    ("sar me dard", "headache"), ("sir me dard", "headache"), ("sardard", "headache"),
+    ("pet dard", "stomach cramps"), ("pet mein dard", "stomach cramps"), ("pet me dard", "stomach cramps"),
+    ("pet kharab", "upset stomach"), ("pet phoolna", "bloated stomach"),
+    ("gale mein dard", "sore throat"), ("gale me dard", "sore throat"), ("gala kharab", "sore throat"),
+    ("jodo mein dard", "joint pain"), ("jodon mein dard", "joint pain"), ("ghutno mein dard", "joint pain"),
+    ("ghutne mein dard", "joint pain"), ("badan dard", "body ache"), ("body dard", "body ache"),
+    ("baal jhad", "hair falling"), ("baal gir", "hair falling"), ("balo ka girna", "hair falling"),
+    ("neend nahi", "trouble sleeping"), ("neend nhi", "trouble sleeping"), ("neend ki problem", "trouble sleeping"),
+    ("bhook nahi", "poor appetite"), ("bhookh nahi", "poor appetite"),
+    ("naak band", "blocked nose"), ("naak bandh", "blocked nose"), ("naak behna", "blocked nose"),
+    ("khoon aa", "bleeding"), ("khoon beh", "bleeding"),
+    ("bukhar", "fever"), ("bukhaar", "fever"), ("khansi", "cough"), ("khasi", "cough"),
+    ("zukam", "cold"), ("jukam", "cold"), ("sardi", "cold"),
+    ("kamzori", "weakness weak"), ("thakan", "tired fatigue"), ("thakaan", "tired fatigue"),
+    ("chakkar", "dizzy"), ("ulti", "vomit"), ("dast", "loose motions"), ("kabz", "constipated"),
+    ("kabj", "constipated"), ("ghabrahat", "anxious"), ("ghabrahat", "anxious"), ("tanav", "stress"),
+    ("tension", "stress"), ("chinta", "anxious"), ("jalan", "burning"), ("khujli", "itchy"),
+    ("pasina", "sweating"), ("dard", "pain"),
+    ("सिर दर्द", "headache"), ("सिरदर्द", "headache"), ("बुखार", "fever"), ("खांसी", "cough"),
+    ("सर्दी", "cold"), ("जुकाम", "cold"), ("पेट दर्द", "stomach cramps"), ("कमजोरी", "weakness weak"),
+    ("थकान", "tired fatigue"), ("चक्कर", "dizzy"), ("उल्टी", "vomit"), ("कब्ज", "constipated"),
+    ("नींद नहीं", "trouble sleeping"), ("सीने में दर्द", "chest pain"), ("गले में दर्द", "sore throat"),
+    ("दर्द", "pain"),
+]
+
 # Common word-form variants TF-IDF won't connect on its own (no stemming).
 WORD_VARIANTS = {
     "dizzy": "dizziness",
@@ -32,6 +72,9 @@ WORD_VARIANTS = {
 
 def _normalize(text: str) -> str:
     text = text.lower()
+    for phrase, english in HINGLISH_PHRASES:
+        if phrase in text:
+            text = text.replace(phrase, " " + english + " ")
     words = re.findall(r"[a-zA-Z]+", text)
     words = [WORD_VARIANTS.get(w, w) for w in words]
     return " ".join(words)
@@ -50,7 +93,7 @@ class SymptomMatcher:
         if self._vectorizer is None:
             with self._lock:
                 if self._vectorizer is None:
-                    self._vectorizer = TfidfVectorizer()
+                    self._vectorizer = TfidfVectorizer(stop_words="english")
                     self._reference_matrix = self._vectorizer.fit_transform(
                         self._normalized_refs
                     )
@@ -72,6 +115,8 @@ class SymptomMatcher:
 
             row = self.df.iloc[int(idx)]
             if row["severity_flag"] == "emergency":
+                if score < EMERGENCY_MIN_CONFIDENCE:
+                    continue
                 return {
                     "emergency": True,
                     "message": EMERGENCY_MESSAGE,

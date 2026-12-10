@@ -8,7 +8,9 @@ flagged (high/low) values.
 import shutil
 import tempfile
 import os
+import random
 from pathlib import Path
+from urllib.parse import quote
 
 import pandas as pd
 from fastapi import APIRouter, UploadFile, File
@@ -22,9 +24,17 @@ HOMEOPATHY_CSV = BASE_DIR / "ml" / "datasets" / "homeopathy" / "homeopathy_remed
 YOGA_CSV = BASE_DIR / "ml" / "datasets" / "yoga" / "yoga_asanas.csv"
 MARKET_BRANDS_CSV = BASE_DIR / "ml" / "datasets" / "market_brands" / "market_brands.csv"
 
+PLANT_IMAGES_DIR = BASE_DIR / "ml" / "datasets" / "plants" / "images_lite"
+
 ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".docx"}
 
 TEST_KEYWORD_MAP = {
+    "rbc": "immunity",
+    "hematocrit": "immunity",
+    "pcv": "immunity",
+    "mcv": "immunity",
+    "mch": "immunity",
+    "platelet": "immunity",
     "cholesterol": "cholesterol",
     "ldl": "cholesterol",
     "hdl": "heart",
@@ -41,19 +51,28 @@ TEST_KEYWORD_MAP = {
 }
 
 HOMEOPATHY_KEYWORD_MAP = {
-    "cholesterol": "heart",
-    "ldl": "heart",
-    "hdl": "heart",
-    "triglyceride": "digestion",
-    "glucose": "fatigue",
-    "sugar": "fatigue",
-    "hba1c": "fatigue",
-    "tsh": "fatigue",
-    "thyroid": "fatigue",
-    "hemoglobin": "weakness",
+    "rbc": "weak",
+    "hematocrit": "weak",
+    "pcv": "weak",
+    "mcv": "weak",
+    "mch": "weak",
+    "platelet": "weak",
+    # Search terms must actually occur in homeopathy_remedies.csv's
+    # key_symptoms_indicated column ("heart" / "fatigue" never did, which
+    # silently returned nothing for most tests).
+    "cholesterol": "sluggish",
+    "ldl": "sluggish",
+    "hdl": "sluggish",
+    "triglyceride": "overeating",
+    "glucose": "exhaustion",
+    "sugar": "exhaustion",
+    "hba1c": "exhaustion",
+    "tsh": "sluggish",
+    "thyroid": "sluggish",
+    "hemoglobin": "weak",
     "wbc": "fever",
-    "vitamin d": "weakness",
-    "vitamin b12": "fatigue",
+    "vitamin d": "weak",
+    "vitamin b12": "exhaustion",
 }
 
 # Maps a flagged lab test to a search term against yoga_asanas.csv's
@@ -61,6 +80,12 @@ HOMEOPATHY_KEYWORD_MAP = {
 # maps above, so a flagged value also surfaces a relevant asana, not just
 # a plant/homeopathy remedy.
 YOGA_KEYWORD_MAP = {
+    "rbc": "energy",
+    "hematocrit": "energy",
+    "pcv": "energy",
+    "mcv": "energy",
+    "mch": "energy",
+    "platelet": "energy",
     "cholesterol": "heart",
     "ldl": "heart",
     "hdl": "heart",
@@ -77,6 +102,23 @@ YOGA_KEYWORD_MAP = {
 }
 
 
+def _plant_image_url(plant_name: str):
+    """URL path of one reference photo for this plant (served by main.py), or None."""
+    try:
+        folder = PLANT_IMAGES_DIR / plant_name
+        if not folder.exists():
+            return None
+        images = [
+            f for f in os.listdir(folder)
+            if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
+        ]
+        if not images:
+            return None
+        return f"/plant-images/{quote(plant_name)}/{quote(random.choice(images))}"
+    except Exception:
+        return None
+
+
 def _suggest_plants_for_row(test_name: str, plants_df: pd.DataFrame):
     test_lower = test_name.lower()
     search_term = None
@@ -91,9 +133,12 @@ def _suggest_plants_for_row(test_name: str, plants_df: pd.DataFrame):
     matches = plants_df[
         plants_df["key_benefits"].str.lower().str.contains(search_term, na=False)
     ]
-    return matches.head(2)[["name", "key_benefits", "preparation", "dosage"]].to_dict(
-        orient="records"
-    )
+    records = matches.head(2)[
+        ["name", "key_benefits", "preparation", "dosage", "duration", "safety_notes"]
+    ].to_dict(orient="records")
+    for record in records:
+        record["image"] = _plant_image_url(record["name"])
+    return records
 
 
 def _suggest_homeopathy_for_row(test_name: str, homeopathy_df: pd.DataFrame):
