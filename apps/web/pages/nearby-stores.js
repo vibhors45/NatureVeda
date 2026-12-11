@@ -31,7 +31,6 @@ function buildOverpassQuery(lat, lon, radius) {
       nwr["shop"="chemist"]${around};
       nwr["shop"="herbalist"]${around};
       nwr["healthcare"="alternative"]${around};
-      nwr["healthcare:speciality"~"ayurved|homeopath",i]${around};
     );
     out tags center 80;
   `;
@@ -41,7 +40,7 @@ async function queryOverpass(query) {
   let lastError = null;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), 25000);
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -50,13 +49,52 @@ async function queryOverpass(query) {
       });
       clearTimeout(timer);
       if (!res.ok) throw new Error(`Overpass returned ${res.status}`);
-      return await res.json();
+      const data = await res.json();
+      // A busy server can answer 200 with zero results plus a "runtime error"
+      // remark. That is a failure, not "no stores nearby", so try the next one.
+      if (data.remark && /runtime error|timed out|out of memory/i.test(data.remark)) {
+        throw new Error("Overpass: " + data.remark);
+      }
+      return { data, host: new URL(endpoint).host };
     } catch (e) {
       clearTimeout(timer);
       lastError = e;
     }
   }
   throw lastError || new Error("All map servers failed");
+}
+
+// Second, independent free source (OpenStreetMap's Nominatim search) used
+// when Overpass fails or finds nothing.
+async function queryNominatim(lat, lon, radiusMeters) {
+  const dLat = radiusMeters / 111000;
+  const dLon = radiusMeters / (111000 * Math.cos((lat * Math.PI) / 180));
+  const viewbox = `${lon - dLon},${lat + dLat},${lon + dLon},${lat - dLat}`;
+  const terms = ["pharmacy", "chemist", "ayurvedic", "homeopathy"];
+  const found = [];
+  for (let i = 0; i < terms.length; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 1100)); // Nominatim allows ~1 request/second
+    try {
+      const url =
+        "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=30&bounded=1" +
+        `&viewbox=${viewbox}&q=${encodeURIComponent(terms[i])}`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const rows = await res.json();
+      for (const r of rows) {
+        found.push({
+          name: (r.name || (r.display_name || "").split(",")[0] || "").trim() || terms[i],
+          category:
+            terms[i] === "ayurvedic" ? "Herbal / Ayurvedic Store"
+            : terms[i] === "homeopathy" ? "Alternative Medicine"
+            : "Pharmacy",
+          lat: parseFloat(r.lat),
+          lon: parseFloat(r.lon),
+        });
+      }
+    } catch (e) {}
+  }
+  return found;
 }
 
 // Haversine distance in km between two lat/lon points.
@@ -87,6 +125,7 @@ export default function NearbyStores() {
   const [errorMsg, setErrorMsg] = useState("");
   const [places, setPlaces] = useState([]);
   const [origin, setOrigin] = useState(null);
+  const [debugInfo, setDebugInfo] = useState("");
   const [radiusKm, setRadiusKm] = useState(SEARCH_RADIUS_METERS / 1000);
 
   useEffect(() => {
@@ -101,51 +140,75 @@ export default function NearbyStores() {
     return () => unsub?.unsubscribe?.();
   }, []);
 
+  function toResults(items, latitude, longitude) {
+    const seen = new Set();
+    return items
+      .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
+      .map((p) => ({ ...p, distance: distanceKm(latitude, longitude, p.lat, p.lon) }))
+      .filter((p) => {
+        const key = `${p.name}|${p.lat.toFixed(4)}|${p.lon.toFixed(4)}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 20);
+  }
+
   async function searchAt(latitude, longitude) {
     setStatus("searching");
     setOrigin({ lat: latitude, lng: longitude });
-    try {
-      let results = [];
-      let usedRadius = RADII_METERS[0];
-      for (const radius of RADII_METERS) {
-        usedRadius = radius;
-        const data = await queryOverpass(buildOverpassQuery(latitude, longitude, radius));
-        const seen = new Set();
-        results = (data.elements || [])
-          .map((el) => {
-            const lat = el.lat ?? el.center?.lat;
-            const lon = el.lon ?? el.center?.lon;
-            if (typeof lat !== "number" || typeof lon !== "number") return null;
-            const tags = el.tags || {};
-            const category = categoryFor(tags);
-            return {
-              name: tags.name || tags["name:en"] || `${category} (name not mapped)`,
-              category,
-              distance: distanceKm(latitude, longitude, lat, lon),
-              lat,
-              lon,
-            };
-          })
-          .filter(Boolean)
-          .filter((p) => {
-            const key = `${p.name}|${p.lat.toFixed(4)}|${p.lon.toFixed(4)}`;
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-          })
-          .sort((a, b) => a.distance - b.distance)
-          .slice(0, 20);
+    let results = [];
+    let usedRadius = RADII_METERS[0];
+    let detail = "";
+    let overpassFailed = false;
+
+    for (const radius of RADII_METERS) {
+      usedRadius = radius;
+      try {
+        const { data, host } = await queryOverpass(buildOverpassQuery(latitude, longitude, radius));
+        const items = (data.elements || []).map((el) => {
+          const tags = el.tags || {};
+          const category = categoryFor(tags);
+          return {
+            name: tags.name || tags["name:en"] || `${category} (name not mapped)`,
+            category,
+            lat: el.lat ?? el.center?.lat,
+            lon: el.lon ?? el.center?.lon,
+          };
+        });
+        results = toResults(items, latitude, longitude);
+        detail = `Searched ${radius / 1000} km via ${host}: ${items.length} map entries.`;
         if (results.length > 0) break;
+      } catch (e) {
+        overpassFailed = true;
+        detail = `Primary map servers unavailable (${String(e.message || e).slice(0, 80)}).`;
+        break;
       }
-      setRadiusKm(usedRadius / 1000);
-      setPlaces(results);
-      setStatus("done");
-    } catch (e) {
+    }
+
+    if (results.length === 0) {
+      // Fall back to the second source before telling the user nothing exists.
+      try {
+        const items = await queryNominatim(latitude, longitude, RADII_METERS[RADII_METERS.length - 1]);
+        results = toResults(items, latitude, longitude);
+        usedRadius = RADII_METERS[RADII_METERS.length - 1];
+        detail += ` Backup search found ${items.length} entries.`;
+      } catch (e) {}
+    }
+
+    setRadiusKm(usedRadius / 1000);
+    setDebugInfo(`${detail} Your position: ${latitude.toFixed(3)}, ${longitude.toFixed(3)}.`);
+
+    if (results.length === 0 && overpassFailed) {
       setStatus("error");
       setErrorMsg(
-        "The free map service is busy right now. Please try again in a minute, or use the Google Maps link below."
+        "The free map services are busy right now. Please try again in a minute, or use the Google Maps link below."
       );
+      return;
     }
+    setPlaces(results);
+    setStatus("done");
   }
 
   function findNearby() {
@@ -294,6 +357,10 @@ export default function NearbyStores() {
                   </div>
                 ))}
               </div>
+            )}
+
+            {(status === "done" || status === "error") && debugInfo && (
+              <p style={{ ...styles.subtext, fontSize: 12.5, color: "#8A8A7C" }}>{debugInfo}</p>
             )}
 
             {(status === "done" || status === "error") && origin && (
