@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { supabase } from "../lib/supabaseClient";
 
 // Every feature lives as a section on the homepage. These ids must match
 // the `id` of each section in pages/index.js.
@@ -20,15 +22,41 @@ export default function NavBar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const acctRef = useRef(null);
+  const [acctOpen, setAcctOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const router = useRouter();
+
+  // Keep the navbar in step with sign-in state.
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setUser(data?.session?.user || null));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user || null));
+    return () => data?.subscription?.unsubscribe?.();
+  }, []);
+
+  const meta = user?.user_metadata || {};
+  const displayName = user
+    ? String(meta.full_name || meta.name || (user.email || "").split("@")[0] || "friend").split(" ")[0]
+    : "";
+
+  async function logout() {
+    closeAll();
+    if (supabase) await supabase.auth.signOut();
+    setUser(null);
+    router.push("/");
+  }
 
   // Close the desktop dropdown on outside click or Escape.
   useEffect(() => {
     function onDown(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+      if (acctRef.current && !acctRef.current.contains(e.target)) setAcctOpen(false);
     }
     function onKey(e) {
       if (e.key === "Escape") {
         setMenuOpen(false);
+        setAcctOpen(false);
         setMobileOpen(false);
       }
     }
@@ -41,6 +69,7 @@ export default function NavBar() {
   }, []);
 
   function closeAll() {
+    setAcctOpen(false);
     setMenuOpen(false);
     setMobileOpen(false);
   }
@@ -96,9 +125,32 @@ export default function NavBar() {
           <Link href="/#contact" className="nv-link" onClick={closeAll}>
             Contact
           </Link>
-          <Link href="/signin" className="nv-signin" onClick={closeAll}>
-            Sign In
-          </Link>
+          {user ? (
+            <div className="nv-dropdown" ref={acctRef}>
+              <button
+                className="nv-signin nv-welcome"
+                onClick={() => setAcctOpen((v) => !v)}
+                aria-expanded={acctOpen}
+                aria-haspopup="true"
+              >
+                <span className="nv-welcome-text">Welcome, {displayName}</span>
+                <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" style={{ marginLeft: 8 }}>
+                  <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              {acctOpen && (
+                <div className="nv-panel nv-panel-right" role="menu">
+                  <Link href="/dashboard" className="nv-item" role="menuitem" onClick={closeAll}>My history</Link>
+                  <Link href="/my-garden" className="nv-item" role="menuitem" onClick={closeAll}>My Garden</Link>
+                  <button className="nv-item nv-itembtn" role="menuitem" onClick={logout}>Log out</button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link href="/signin" className="nv-signin" onClick={closeAll}>
+              Sign In
+            </Link>
+          )}
         </div>
 
         <button
@@ -124,7 +176,14 @@ export default function NavBar() {
           <div className="nv-mobile-foot">
             <Link href="/dashboard" className="nv-mobile-link" onClick={closeAll}>Dashboard</Link>
             <Link href="/#contact" className="nv-mobile-link" onClick={closeAll}>Contact</Link>
-            <Link href="/signin" className="nv-mobile-signin" onClick={closeAll}>Sign In</Link>
+            {user ? (
+              <>
+                <p className="nv-mobile-head">Welcome, {displayName}</p>
+                <button className="nv-mobile-signin" onClick={logout}>Log out</button>
+              </>
+            ) : (
+              <Link href="/signin" className="nv-mobile-signin" onClick={closeAll}>Sign In</Link>
+            )}
           </div>
         </div>
       )}
@@ -175,6 +234,11 @@ export default function NavBar() {
           background: #4B7A51; color: #fff; text-decoration: none; font-size: 14.5px;
         }
         .nv-signin:hover { background: #3B6340; }
+        .nv-welcome { border: none; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; margin-left: 6px; }
+        .nv-welcome-text { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nv-panel-right { left: auto; right: 0; min-width: 190px; }
+        .nv-itembtn { background: none; border: none; text-align: left; cursor: pointer; font-family: inherit; width: 100%; color: #A33A3A; }
+        .nv-itembtn:hover { background: #FDECEC; color: #A33A3A; }
 
         .nv-burger {
           display: none; flex-direction: column; justify-content: center; gap: 5px;
@@ -200,8 +264,9 @@ export default function NavBar() {
         .nv-mobile-link:active { background: #EEF3EC; }
         .nv-mobile-foot { border-top: 1px solid #F0EEE6; margin-top: 8px; padding-top: 8px; }
         .nv-mobile-signin {
-          display: block; margin: 8px 12px 0; padding: 12px; text-align: center;
-          background: #4B7A51; color: #fff; text-decoration: none; border-radius: 10px;
+          display: block; margin: 8px 12px 0; padding: 12px; text-align: center; width: calc(100% - 24px);
+          background: #4B7A51; color: #fff; text-decoration: none; border-radius: 10px; border: none;
+          font-size: 15.5px; font-family: inherit; cursor: pointer; box-sizing: border-box;
         }
 
         @media (max-width: 760px) {

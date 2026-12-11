@@ -9,20 +9,54 @@ import { readCachedLocation, cacheLocation } from "../lib/location";
 // contributed by the OSM community. Coverage is real but naturally less
 // complete than Google's commercial index, which is an honest trade-off
 // for staying fully free.
-const OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter";
-const SEARCH_RADIUS_METERS = 5000;
+// Several public Overpass servers: if one is busy or down, the next is tried.
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+];
+// Search near first; if nothing is mapped there, widen the search.
+const RADII_METERS = [5000, 15000];
+const SEARCH_RADIUS_METERS = RADII_METERS[0];
 
-function buildOverpassQuery(lat, lon) {
+// nwr = nodes, ways AND relations. Many pharmacies are mapped as building
+// outlines (ways), which a node-only query never returns.
+function buildOverpassQuery(lat, lon, radius) {
+  const around = `(around:${radius},${lat},${lon})`;
   return `
     [out:json][timeout:25];
     (
-      node["amenity"="pharmacy"](around:${SEARCH_RADIUS_METERS},${lat},${lon});
-      node["healthcare"="pharmacy"](around:${SEARCH_RADIUS_METERS},${lat},${lon});
-      node["shop"="herbalist"](around:${SEARCH_RADIUS_METERS},${lat},${lon});
-      node["healthcare"="alternative"](around:${SEARCH_RADIUS_METERS},${lat},${lon});
+      nwr["amenity"="pharmacy"]${around};
+      nwr["healthcare"="pharmacy"]${around};
+      nwr["shop"="chemist"]${around};
+      nwr["shop"="herbalist"]${around};
+      nwr["healthcare"="alternative"]${around};
+      nwr["healthcare:speciality"~"ayurved|homeopath",i]${around};
     );
-    out center;
+    out tags center 80;
   `;
+}
+
+async function queryOverpass(query) {
+  let lastError = null;
+  for (const endpoint of OVERPASS_ENDPOINTS) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        body: "data=" + encodeURIComponent(query),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(`Overpass returned ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      clearTimeout(timer);
+      lastError = e;
+    }
+  }
+  throw lastError || new Error("All map servers failed");
 }
 
 // Haversine distance in km between two lat/lon points.
@@ -52,6 +86,8 @@ export default function NearbyStores() {
   const [status, setStatus] = useState("idle"); // idle | locating | searching | done | error
   const [errorMsg, setErrorMsg] = useState("");
   const [places, setPlaces] = useState([]);
+  const [origin, setOrigin] = useState(null);
+  const [radiusKm, setRadiusKm] = useState(SEARCH_RADIUS_METERS / 1000);
 
   useEffect(() => {
     let unsub = null;
@@ -67,31 +103,48 @@ export default function NearbyStores() {
 
   async function searchAt(latitude, longitude) {
     setStatus("searching");
+    setOrigin({ lat: latitude, lng: longitude });
     try {
-      const res = await fetch(OVERPASS_ENDPOINT, {
-        method: "POST",
-        body: "data=" + encodeURIComponent(buildOverpassQuery(latitude, longitude)),
-      });
-      if (!res.ok) throw new Error(`Overpass returned ${res.status}`);
-      const data = await res.json();
-
-      const results = (data.elements || [])
-        .filter((el) => el.tags?.name)
-        .map((el) => ({
-          name: el.tags.name,
-          category: categoryFor(el.tags),
-          distance: distanceKm(latitude, longitude, el.lat, el.lon),
-          lat: el.lat,
-          lon: el.lon,
-        }))
-        .sort((a, b) => a.distance - b.distance)
-        .slice(0, 20);
-
+      let results = [];
+      let usedRadius = RADII_METERS[0];
+      for (const radius of RADII_METERS) {
+        usedRadius = radius;
+        const data = await queryOverpass(buildOverpassQuery(latitude, longitude, radius));
+        const seen = new Set();
+        results = (data.elements || [])
+          .map((el) => {
+            const lat = el.lat ?? el.center?.lat;
+            const lon = el.lon ?? el.center?.lon;
+            if (typeof lat !== "number" || typeof lon !== "number") return null;
+            const tags = el.tags || {};
+            const category = categoryFor(tags);
+            return {
+              name: tags.name || tags["name:en"] || `${category} (name not mapped)`,
+              category,
+              distance: distanceKm(latitude, longitude, lat, lon),
+              lat,
+              lon,
+            };
+          })
+          .filter(Boolean)
+          .filter((p) => {
+            const key = `${p.name}|${p.lat.toFixed(4)}|${p.lon.toFixed(4)}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
+          .sort((a, b) => a.distance - b.distance)
+          .slice(0, 20);
+        if (results.length > 0) break;
+      }
+      setRadiusKm(usedRadius / 1000);
       setPlaces(results);
       setStatus("done");
     } catch (e) {
       setStatus("error");
-      setErrorMsg("Couldn't reach the map data service right now. Please try again in a moment.");
+      setErrorMsg(
+        "The free map service is busy right now. Please try again in a minute, or use the Google Maps link below."
+      );
     }
   }
 
@@ -208,9 +261,14 @@ export default function NearbyStores() {
 
             {status === "done" && places.length === 0 && (
               <p style={styles.subtext}>
-                No pharmacies or Ayurvedic/homeopathic stores found within{" "}
-                {SEARCH_RADIUS_METERS / 1000}km on OpenStreetMap's data for
-                this area.
+                No pharmacies or Ayurvedic/homeopathic stores are mapped within {radiusKm} km of you on
+                OpenStreetMap. Try the Google Maps search below, which has wider coverage.
+              </p>
+            )}
+
+            {status === "done" && places.length > 0 && radiusKm > SEARCH_RADIUS_METERS / 1000 && (
+              <p style={styles.subtext}>
+                Nothing was mapped within {SEARCH_RADIUS_METERS / 1000} km, so the search was widened to {radiusKm} km.
               </p>
             )}
 
@@ -224,10 +282,31 @@ export default function NearbyStores() {
                         {place.distance.toFixed(1)} km
                       </span>
                     </div>
-                    <span style={styles.categoryTag}>{place.category}</span>
+                    <span style={styles.categoryTag}>{place.category}</span>{" "}
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lon}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={styles.mapLink}
+                    >
+                      Open in Maps
+                    </a>
                   </div>
                 ))}
               </div>
+            )}
+
+            {(status === "done" || status === "error") && origin && (
+              <p style={styles.subtext}>
+                <a
+                  href={`https://www.google.com/maps/search/pharmacy+ayurvedic+store/@${origin.lat},${origin.lng},14z`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={styles.mapLink}
+                >
+                  Search pharmacies and Ayurvedic stores on Google Maps
+                </a>
+              </p>
             )}
           </>
         )}
@@ -292,6 +371,7 @@ const styles = {
   },
   errorText: { color: "#A33A3A", fontSize: 13.5, marginTop: 12 },
   list: { marginTop: 20, display: "flex", flexDirection: "column", gap: 10 },
+  mapLink: { color: "#3B6340", fontSize: 13.5, textDecoration: "underline" },
   placeCard: {
     border: "1px solid #EEEBE2",
     borderRadius: 12,

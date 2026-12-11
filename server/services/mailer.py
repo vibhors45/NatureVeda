@@ -23,6 +23,10 @@ GREEN = "#2F6B3A"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
+# Last outcome, so /api/auth/mail-status can say why mail isn't going out.
+STATE = {"last_error": None, "last_ok": None}
+
+
 def mail_configured() -> bool:
     return bool(os.environ.get("BREVO_API_KEY") and os.environ.get("MAIL_FROM_EMAIL"))
 
@@ -61,18 +65,24 @@ def send_mail(to_email, subject, html_content, to_name=None, reply_to=None):
     if reply_to:
         payload["replyTo"] = {"email": reply_to}
 
-    resp = requests.post(
-        BREVO_URL,
-        headers={
-            "api-key": os.environ["BREVO_API_KEY"],
-            "content-type": "application/json",
-            "accept": "application/json",
-        },
-        json=payload,
-        timeout=15,
-    )
-    if resp.status_code >= 300:
-        raise RuntimeError(f"Brevo {resp.status_code}: {resp.text[:200]}")
+    try:
+        resp = requests.post(
+            BREVO_URL,
+            headers={
+                "api-key": os.environ["BREVO_API_KEY"],
+                "content-type": "application/json",
+                "accept": "application/json",
+            },
+            json=payload,
+            timeout=15,
+        )
+        if resp.status_code >= 300:
+            raise RuntimeError(f"Brevo {resp.status_code}: {resp.text[:200]}")
+    except Exception as e:
+        STATE["last_error"] = str(e)[:300]
+        raise
+    STATE["last_ok"] = now_ist_text()
+    STATE["last_error"] = None
     return resp.json().get("messageId", "")
 
 

@@ -20,6 +20,7 @@ import requests
 from fastapi import APIRouter, Header
 
 from services.mailer import (
+    STATE as MAIL_STATE,
     login_alert_html,
     mail_configured,
     send_mail,
@@ -114,3 +115,53 @@ def notify(authorization: Optional[str] = Header(None)):
         return {"sent": False, "reason": "mail_failed"}
 
     return {"sent": True, "kind": "welcome" if first else "login"}
+
+
+_diag_cache = {"t": 0.0, "data": None}
+
+
+@router.get("/mail-status")
+def mail_status():
+    """
+    Open https://<your-render-url>/api/auth/mail-status in a browser to see
+    why email isn't sending. Shows only yes/no flags and error text, never
+    any key or address.
+    """
+    now = time.time()
+    if _diag_cache["data"] and now - _diag_cache["t"] < 10:
+        return _diag_cache["data"]
+
+    env = os.environ
+    result = {
+        "env_set": {
+            "BREVO_API_KEY": bool(env.get("BREVO_API_KEY")),
+            "MAIL_FROM_EMAIL": bool(env.get("MAIL_FROM_EMAIL")),
+            "SUPABASE_URL": bool(env.get("SUPABASE_URL")),
+            "SUPABASE_ANON_KEY": bool(env.get("SUPABASE_ANON_KEY")),
+            "SITE_URL": bool(env.get("SITE_URL")),
+            "CONTACT_NOTIFY_EMAIL": bool(env.get("CONTACT_NOTIFY_EMAIL")),
+        },
+        "mail_configured": mail_configured(),
+        "last_send_ok_at": MAIL_STATE["last_ok"],
+        "last_send_error": MAIL_STATE["last_error"],
+    }
+
+    if env.get("BREVO_API_KEY"):
+        headers = {"api-key": env["BREVO_API_KEY"], "accept": "application/json"}
+        try:
+            acct = requests.get("https://api.brevo.com/v3/account", headers=headers, timeout=10)
+            result["brevo_key_check"] = (
+                "ok" if acct.status_code == 200 else f"{acct.status_code}: {acct.text[:200]}"
+            )
+            if acct.status_code == 200 and env.get("MAIL_FROM_EMAIL"):
+                snd = requests.get("https://api.brevo.com/v3/senders", headers=headers, timeout=10)
+                if snd.status_code == 200:
+                    wanted = env["MAIL_FROM_EMAIL"].strip().lower()
+                    found = [x for x in snd.json().get("senders", []) if str(x.get("email", "")).lower() == wanted]
+                    result["sender_in_brevo"] = bool(found)
+                    result["sender_active"] = bool(found and found[0].get("active"))
+        except requests.RequestException as e:
+            result["brevo_key_check"] = f"could not reach Brevo: {str(e)[:120]}"
+
+    _diag_cache.update(t=now, data=result)
+    return result

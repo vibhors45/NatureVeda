@@ -117,4 +117,4 @@ def send_contact(body: ContactIn, request: Request):
 
     if not (saved or notified):
         raise HTTPException(503, "Messages can't be delivered right now. Please try again later.")
-    return {"ok": True}
+    return {"ok": True, "emailed": notified}
