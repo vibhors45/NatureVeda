@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouter } from "next/router";
 import NavBar from "../components/NavBar";
 import {
   signInWithGoogle,
@@ -6,6 +7,7 @@ import {
   signUpWithEmail,
   signInWithPhone,
   verifyPhoneOtp,
+  sendPasswordReset,
   isSupabaseConfigured,
 } from "../lib/supabaseClient";
 
@@ -20,14 +22,44 @@ export default function SignIn() {
   const [otpSent, setOtpSent] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [error, setError] = useState(null);
+  const [info, setInfo] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
 
   async function handleEmailSubmit(e) {
     e.preventDefault();
     setError(null);
-    const { error } = isSignUp
+    setInfo(null);
+    setBusy(true);
+    const { data, error } = isSignUp
       ? await signUpWithEmail(email, password)
       : await signInWithEmail(email, password);
+    setBusy(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    if (isSignUp && !data?.session) {
+      // Email confirmation is on: the account exists but must be confirmed first.
+      setInfo(
+        "Account created. We sent a confirmation link to " + email +
+          ". Open it to finish signing up (check your spam folder if you don't see it)."
+      );
+      return;
+    }
+    router.push("/");
+  }
+
+  async function handleForgotPassword() {
+    setError(null);
+    setInfo(null);
+    if (!email) {
+      setError("Type your email above first, then tap Forgot password.");
+      return;
+    }
+    const { error } = await sendPasswordReset(email);
     if (error) setError(error.message);
+    else setInfo("If an account exists for " + email + ", a password reset link is on its way.");
   }
 
   async function handlePhoneSubmit(e) {
@@ -109,9 +141,14 @@ export default function SignIn() {
                 onChange={(e) => setPassword(e.target.value)}
                 style={pageStyles.input}
               />
-              <button type="submit" style={pageStyles.primaryButton}>
-                {isSignUp ? "Sign Up" : "Sign In"}
+              <button type="submit" style={pageStyles.primaryButton} disabled={busy}>
+                {busy ? "Please wait..." : isSignUp ? "Sign Up" : "Sign In"}
               </button>
+              {!isSignUp && (
+                <p onClick={handleForgotPassword} style={pageStyles.switchText}>
+                  Forgot password?
+                </p>
+              )}
               <p
                 onClick={() => setIsSignUp(!isSignUp)}
                 style={pageStyles.switchText}
@@ -148,6 +185,7 @@ export default function SignIn() {
           )}
 
           {error && <p style={pageStyles.errorText}>{error}</p>}
+          {info && <p style={pageStyles.infoText}>{info}</p>}
 
           <p style={pageStyles.footerNote}>
             Signing in lets NatureVeda save your plant scans, symptom
@@ -170,6 +208,10 @@ export default function SignIn() {
 }
 
 const pageStyles = {
+  infoText: {
+    marginTop: 14, padding: "10px 12px", borderRadius: 8, background: "#EEF3EC",
+    color: "#3B6340", fontSize: 14, lineHeight: 1.5,
+  },
   outer: {
     padding: "60px 24px",
     minHeight: "70vh",

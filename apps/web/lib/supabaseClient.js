@@ -27,14 +27,41 @@ const NOT_CONFIGURED_ERROR = {
 
 // --- Auth helper functions covering Google, email, and phone sign-in ---
 
+// Where Supabase sends people back to after Google sign-in or clicking an
+// email link. Uses the current site (so it works on Vercel and localhost);
+// this address must also be allowed under Supabase -> Authentication ->
+// URL Configuration -> Redirect URLs.
+function siteOrigin() {
+  return typeof window !== "undefined" ? window.location.origin : undefined;
+}
+
 export async function signInWithGoogle() {
   if (!supabase) return NOT_CONFIGURED_ERROR;
-  return supabase.auth.signInWithOAuth({ provider: "google" });
+  return supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: siteOrigin() },
+  });
+}
+
+export async function sendPasswordReset(email) {
+  if (!supabase) return NOT_CONFIGURED_ERROR;
+  return supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteOrigin()}/reset-password`,
+  });
+}
+
+export async function updatePassword(newPassword) {
+  if (!supabase) return NOT_CONFIGURED_ERROR;
+  return supabase.auth.updateUser({ password: newPassword });
 }
 
 export async function signUpWithEmail(email, password) {
   if (!supabase) return NOT_CONFIGURED_ERROR;
-  return supabase.auth.signUp({ email, password });
+  return supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: siteOrigin() },
+  });
 }
 
 export async function signInWithEmail(email, password) {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import NavBar from "../components/NavBar";
 import { supabase, isSupabaseConfigured, getCurrentUser } from "../lib/supabaseClient";
+import { readCachedLocation, cacheLocation } from "../lib/location";
 
 // Free, no-API-key alternative to Google Places: OpenStreetMap's public
 // Overpass API. No billing account, no card, no key -- just open map data
@@ -64,9 +65,46 @@ export default function NearbyStores() {
     return () => unsub?.unsubscribe?.();
   }, []);
 
+  async function searchAt(latitude, longitude) {
+    setStatus("searching");
+    try {
+      const res = await fetch(OVERPASS_ENDPOINT, {
+        method: "POST",
+        body: "data=" + encodeURIComponent(buildOverpassQuery(latitude, longitude)),
+      });
+      if (!res.ok) throw new Error(`Overpass returned ${res.status}`);
+      const data = await res.json();
+
+      const results = (data.elements || [])
+        .filter((el) => el.tags?.name)
+        .map((el) => ({
+          name: el.tags.name,
+          category: categoryFor(el.tags),
+          distance: distanceKm(latitude, longitude, el.lat, el.lon),
+          lat: el.lat,
+          lon: el.lon,
+        }))
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 20);
+
+      setPlaces(results);
+      setStatus("done");
+    } catch (e) {
+      setStatus("error");
+      setErrorMsg("Couldn't reach the map data service right now. Please try again in a moment.");
+    }
+  }
+
   function findNearby() {
     setErrorMsg("");
     setPlaces([]);
+
+    // Reuse the location saved when the user allowed access after sign-in.
+    const cached = readCachedLocation();
+    if (cached) {
+      searchAt(cached.lat, cached.lng);
+      return;
+    }
 
     if (!navigator.geolocation) {
       setStatus("error");
@@ -76,37 +114,10 @@ export default function NearbyStores() {
 
     setStatus("locating");
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
+      (position) => {
         const { latitude, longitude } = position.coords;
-        setStatus("searching");
-        try {
-          const res = await fetch(OVERPASS_ENDPOINT, {
-            method: "POST",
-            body: "data=" + encodeURIComponent(buildOverpassQuery(latitude, longitude)),
-          });
-          if (!res.ok) throw new Error(`Overpass returned ${res.status}`);
-          const data = await res.json();
-
-          const results = (data.elements || [])
-            .filter((el) => el.tags?.name)
-            .map((el) => ({
-              name: el.tags.name,
-              category: categoryFor(el.tags),
-              distance: distanceKm(latitude, longitude, el.lat, el.lon),
-              lat: el.lat,
-              lon: el.lon,
-            }))
-            .sort((a, b) => a.distance - b.distance)
-            .slice(0, 20);
-
-          setPlaces(results);
-          setStatus("done");
-        } catch (e) {
-          setStatus("error");
-          setErrorMsg(
-            "Couldn't reach the map data service right now. Please try again in a moment."
-          );
-        }
+        cacheLocation(latitude, longitude);
+        searchAt(latitude, longitude);
       },
       (geoError) => {
         setStatus("error");
@@ -119,6 +130,21 @@ export default function NearbyStores() {
       { enableHighAccuracy: false, timeout: 10000 }
     );
   }
+
+  // Arriving from the "Find nearby stores" button after sign-in: search
+  // straight away if we already have a saved location.
+  useEffect(() => {
+    if (
+      user &&
+      status === "idle" &&
+      typeof window !== "undefined" &&
+      window.location.search.includes("auto=1") &&
+      readCachedLocation()
+    ) {
+      findNearby();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   return (
     <div>

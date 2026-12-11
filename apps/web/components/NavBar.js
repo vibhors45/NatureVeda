@@ -93,6 +93,9 @@ export default function NavBar() {
           <Link href="/dashboard" className="nv-link" onClick={closeAll}>
             Dashboard
           </Link>
+          <Link href="/#contact" className="nv-link" onClick={closeAll}>
+            Contact
+          </Link>
           <Link href="/signin" className="nv-signin" onClick={closeAll}>
             Sign In
           </Link>
@@ -120,6 +123,7 @@ export default function NavBar() {
           ))}
           <div className="nv-mobile-foot">
             <Link href="/dashboard" className="nv-mobile-link" onClick={closeAll}>Dashboard</Link>
+            <Link href="/#contact" className="nv-mobile-link" onClick={closeAll}>Contact</Link>
             <Link href="/signin" className="nv-mobile-signin" onClick={closeAll}>Sign In</Link>
           </div>
         </div>

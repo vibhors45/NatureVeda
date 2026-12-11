@@ -1,6 +1,6 @@
-
 import NavBar from "../components/NavBar";
 import Link from "next/link";
+import ContactSection from "../components/ContactSection";
 
 // Each entry becomes one full-width section on the homepage, in this
 // order. `id` must match the ids listed in components/NavBar.js (FEATURES).
@@ -166,6 +166,8 @@ export default function Home() {
           </div>
         </section>
       ))}
+
+      <ContactSection />
 
       <p className="disclaimer">
         NatureVeda provides traditional wellness guidance rooted in Ayurveda and Homeopathy. It is not

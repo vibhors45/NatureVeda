@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "../styles/globals.css";
 import Head from "next/head";
+import AuthEffects from "../components/AuthEffects";
 
 // Decorative floating leaves shown behind every page -- position,
 // size, and timing vary per leaf so they don't all move in lockstep.
@@ -81,6 +82,7 @@ export default function App({ Component, pageProps }) {
       </div>
 
       <Component {...pageProps} />
+      <AuthEffects />
     </>
   );
 }

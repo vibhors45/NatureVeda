@@ -8,6 +8,12 @@ Run locally:
 
 from pathlib import Path
 
+try:  # load server/.env for local runs; on Render the real env vars are used
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -54,9 +60,11 @@ else:
     print(f"WARNING: plant images directory not found at {PLANT_IMAGES_DIR} -- reference images will not load.")
 
 
-from routes import plants, symptoms, dosha, reports
+from routes import plants, symptoms, dosha, reports, auth_notify, contact
 
 app.include_router(plants.router, prefix="/api/plants", tags=["plants"])
 app.include_router(symptoms.router, prefix="/api/symptoms", tags=["symptoms"])
 app.include_router(dosha.router, prefix="/api/dosha", tags=["dosha"])
 app.include_router(reports.router, prefix="/api/reports", tags=["reports"])
+app.include_router(auth_notify.router, prefix="/api/auth", tags=["auth"])
+app.include_router(contact.router, prefix="/api/contact", tags=["contact"])
