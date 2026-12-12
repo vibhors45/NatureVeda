@@ -101,6 +101,17 @@ input:focus, textarea:focus, select:focus {
 }
 input::placeholder, textarea::placeholder { color: #9A9A8C; }
 
+/* When a field is focused, keep it clear of the sticky navbar */
+input, textarea, select, button { scroll-margin-top: 96px; }
+
+/* File pickers have a built-in width from the chosen file's name; keep them inside the screen */
+input[type="file"] { max-width: 100%; min-width: 0; font-size: 14px; }
+input[type="file"]::file-selector-button {
+  margin-right: 12px; padding: 8px 14px; border: 1px solid var(--green-600); border-radius: 999px;
+  background: var(--green-50); color: var(--green-800); font-family: inherit; font-size: 13.5px; cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { background: var(--green-100); }
+
 /* ---------- Subtle, quiet scrollbar ---------- */
 * { scrollbar-width: thin; scrollbar-color: #B9CDB5 transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
