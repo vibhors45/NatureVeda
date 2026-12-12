@@ -17,7 +17,9 @@ export default function ContactSection() {
   const [error, setError] = useState("");
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const hasDetails = d.email || d.phone || d.address || d.hours || (d.socials && d.socials.length);
+  const hasDetails = Boolean(
+    d.email || d.phone || d.address || d.hours || (d.socials || []).some((x) => x.url)
+  );
 
   async function submit(e) {
     e.preventDefault();
@@ -112,9 +114,9 @@ export default function ContactSection() {
       </div>
 
       <style jsx global>{`
-        .contact { scroll-margin-top: 72px; background: #F5F8F2; padding: clamp(44px, 7vw, 88px) 20px; font-family: sans-serif; color: #2B2B24; }
+        .contact { scroll-margin-top: 72px; background: rgba(228, 238, 225, 0.5); border-top: 1px solid rgba(207,224,203,.6); padding: clamp(44px, 7vw, 88px) 20px; font-family: var(--font-sans); color: #2B2B24; }
         .contact-inner { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
-        .contact h2 { font-family: Georgia, serif; font-size: clamp(28px, 4vw, 40px); margin: 0; }
+        .contact h2 { font-family: var(--font-serif); font-size: clamp(28px, 4vw, 40px); margin: 0; }
         .contact-lead { font-size: 16px; color: #55554A; line-height: 1.6; margin: 12px 0 22px; max-width: 460px; }
         .contact-list { list-style: none; margin: 0; padding: 0; }
         .contact-list li { padding: 10px 0; border-bottom: 1px solid #E4E0D5; font-size: 15px; line-height: 1.5; }
@@ -134,9 +136,10 @@ export default function ContactSection() {
         .contact-btn.ghost { background: transparent; color: #3B6340; border: 1px solid #4B7A51; }
         .contact-err { color: #A33A3A; background: #FDECEC; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin: 0 0 14px; }
         .contact-ok { text-align: center; padding: 18px 4px; }
-        .contact-ok strong { font-family: Georgia, serif; font-size: 20px; color: #3B6340; }
+        .contact-ok strong { font-family: var(--font-serif); font-size: 20px; color: #3B6340; }
         .contact-ok p { color: #55554A; line-height: 1.6; margin: 10px 0 18px; }
-        @media (max-width: 820px) { .contact-inner { grid-template-columns: 1fr; } }
+        @media (max-width: 820px) { .contact-inner { grid-template-columns: minmax(0, 1fr); } }
+        .contact-inner > * { min-width: 0; }
         @media (max-width: 420px) { .contact-btn { width: 100%; } }
       `}</style>
     </section>

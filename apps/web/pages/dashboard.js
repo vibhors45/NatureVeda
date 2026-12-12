@@ -199,7 +199,7 @@ const styles = {
     maxWidth: 900,
     margin: "0 auto",
     padding: "60px 24px",
-    fontFamily: "sans-serif",
+    fontFamily: "var(--font-sans)",
     color: "#2B2B24",
   },
   eyebrow: {
@@ -209,7 +209,7 @@ const styles = {
     color: "#4B7A51",
     fontWeight: 600,
   },
-  h1: { fontFamily: "Georgia, serif", fontSize: 34, margin: "8px 0" },
+  h1: { fontFamily: "var(--font-serif)", fontSize: 34, margin: "8px 0" },
   subtext: { color: "#6B6B5E", fontSize: 15, marginBottom: 28 },
   statsGrid: {
     display: "grid",
@@ -219,7 +219,7 @@ const styles = {
   },
   statCard: { border: "1px solid #EEEBE2", borderRadius: 14, padding: 18 },
   statLabel: { fontSize: 13, color: "#6B6B5E", margin: 0 },
-  statValue: { fontFamily: "Georgia, serif", fontSize: 28, margin: "4px 0 0 0" },
+  statValue: { fontFamily: "var(--font-serif)", fontSize: 28, margin: "4px 0 0 0" },
   statHint: { fontSize: 11, color: "#8A8A7C", margin: "2px 0 0 0" },
   tabRow: { display: "flex", gap: 8, marginBottom: 20 },
   tabButton: {
@@ -232,7 +232,7 @@ const styles = {
   },
   tabButtonActive: { backgroundColor: "#4B7A51", color: "#fff", borderColor: "#4B7A51" },
   card: { border: "1px solid #EEEBE2", borderRadius: 16, padding: 24 },
-  cardTitle: { fontFamily: "Georgia, serif", fontSize: 20, marginBottom: 8 },
+  cardTitle: { fontFamily: "var(--font-serif)", fontSize: 20, marginBottom: 8 },
   emptyText: { color: "#6B6B5E", fontSize: 14, marginBottom: 16 },
   quickLinks: { display: "flex", flexDirection: "column", gap: 10 },
   quickLink: {

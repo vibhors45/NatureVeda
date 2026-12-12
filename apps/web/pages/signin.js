@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import NavBar from "../components/NavBar";
 import {
@@ -17,9 +17,11 @@ export default function SignIn() {
   const [method, setMethod] = useState("email"); // "email" | "phone"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
+  const [countryCode, setCountryCode] = useState("91");
+  const [phoneDigits, setPhoneDigits] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [cooldown, setCooldown] = useState(0); // seconds until "Resend code" works
   const [isSignUp, setIsSignUp] = useState(false);
   const [error, setError] = useState(null);
   const [info, setInfo] = useState(null);
@@ -62,17 +64,99 @@ export default function SignIn() {
     else setInfo("If an account exists for " + email + ", a password reset link is on its way.");
   }
 
+  // Count down the resend timer.
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  // Full international number, e.g. "+919876543210", or null if it doesn't look valid.
+  function fullPhone() {
+    const digits = phoneDigits.replace(/\D/g, "").replace(/^0+/, "");
+    if (countryCode === "91") return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : null;
+    return digits.length >= 6 && digits.length <= 14 ? `+${countryCode}${digits}` : null;
+  }
+
+  function maskedPhone() {
+    const p = fullPhone() || "";
+    return p ? `${p.slice(0, p.length - 4).replace(/\d(?=\d*$)/g, (d, i) => (i > 3 ? "•" : d))}${p.slice(-4)}` : "";
+  }
+
+  function friendlyPhoneError(message, step) {
+    const m = String(message || "");
+    if (/unsupported phone provider|phone.*not enabled|provider is not enabled|sms provider/i.test(m))
+      return "Phone sign-in isn't switched on for this site yet. Please use Google or email for now.";
+    if (/rate limit|too many|security purposes|seconds/i.test(m))
+      return "Too many attempts. Please wait a minute and try again.";
+    if (/unverified|trial|21608|21211|not a valid phone|invalid.*phone/i.test(m))
+      return "This number can't receive a code right now. If the SMS service is in trial mode it only sends to verified numbers.";
+    if (step === "verify" && /invalid|expired|token/i.test(m))
+      return "That code is incorrect or has expired. Check it, or request a new code.";
+    return m || "Something went wrong. Please try again.";
+  }
+
+  async function sendCode() {
+    const phone = fullPhone();
+    if (!phone) {
+      setError(
+        countryCode === "91"
+          ? "Enter a valid 10-digit mobile number (it starts with 6, 7, 8 or 9)."
+          : "Enter a valid phone number."
+      );
+      return false;
+    }
+    setBusy(true);
+    const { error } = await signInWithPhone(phone);
+    setBusy(false);
+    if (error) {
+      setError(friendlyPhoneError(error.message, "send"));
+      return false;
+    }
+    setOtpSent(true);
+    setOtp("");
+    setCooldown(30);
+    return true;
+  }
+
   async function handlePhoneSubmit(e) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
+
     if (!otpSent) {
-      const { error } = await signInWithPhone(phone);
-      if (error) setError(error.message);
-      else setOtpSent(true);
-    } else {
-      const { error } = await verifyPhoneOtp(phone, otp);
-      if (error) setError(error.message);
+      const ok = await sendCode();
+      if (ok) setInfo("We sent a 6-digit code to " + maskedPhone() + ".");
+      return;
     }
+
+    if (otp.replace(/\D/g, "").length < 6) {
+      setError("Enter the 6-digit code from the text message.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await verifyPhoneOtp(fullPhone(), otp.replace(/\D/g, ""));
+    setBusy(false);
+    if (error) {
+      setError(friendlyPhoneError(error.message, "verify"));
+      return;
+    }
+    router.push("/");
+  }
+
+  async function resendCode() {
+    setError(null);
+    setInfo(null);
+    const ok = await sendCode();
+    if (ok) setInfo("A new code was sent to " + maskedPhone() + ".");
+  }
+
+  function changeNumber() {
+    setOtpSent(false);
+    setOtp("");
+    setError(null);
+    setInfo(null);
+    setCooldown(0);
   }
 
   return (
@@ -106,7 +190,8 @@ export default function SignIn() {
 
           <div style={pageStyles.methodToggle}>
             <button
-              onClick={() => setMethod("email")}
+              onClick={() => { setMethod("email"); setError(null); setInfo(null); }}
+              aria-pressed={method === "email"}
               style={{
                 ...pageStyles.methodButton,
                 ...(method === "email" ? pageStyles.methodButtonActive : {}),
@@ -115,7 +200,8 @@ export default function SignIn() {
               Email
             </button>
             <button
-              onClick={() => setMethod("phone")}
+              onClick={() => { setMethod("phone"); setError(null); setInfo(null); }}
+              aria-pressed={method === "phone"}
               style={{
                 ...pageStyles.methodButton,
                 ...(method === "phone" ? pageStyles.methodButtonActive : {}),
@@ -129,6 +215,9 @@ export default function SignIn() {
             <form onSubmit={handleEmailSubmit}>
               <input
                 type="email"
+                autoComplete="email"
+                aria-label="Email address"
+                required
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -136,6 +225,10 @@ export default function SignIn() {
               />
               <input
                 type="password"
+                autoComplete={isSignUp ? "new-password" : "current-password"}
+                aria-label="Password"
+                required
+                minLength={6}
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -162,25 +255,73 @@ export default function SignIn() {
 
           {method === "phone" && (
             <form onSubmit={handlePhoneSubmit}>
-              <input
-                type="tel"
-                placeholder="+1234567890"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                style={pageStyles.input}
-              />
-              {otpSent && (
-                <input
-                  type="text"
-                  placeholder="Enter OTP"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  style={pageStyles.input}
-                />
+              {!otpSent ? (
+                <>
+                  <div style={pageStyles.phoneRow}>
+                    <select
+                      aria-label="Country code"
+                      value={countryCode}
+                      onChange={(e) => setCountryCode(e.target.value)}
+                      style={pageStyles.countrySelect}
+                    >
+                      <option value="91">+91 IN</option>
+                      <option value="1">+1 US/CA</option>
+                      <option value="44">+44 UK</option>
+                      <option value="61">+61 AU</option>
+                      <option value="971">+971 AE</option>
+                      <option value="65">+65 SG</option>
+                      <option value="977">+977 NP</option>
+                      <option value="880">+880 BD</option>
+                      <option value="94">+94 LK</option>
+                    </select>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      aria-label="Mobile number"
+                      placeholder={countryCode === "91" ? "98765 43210" : "Phone number"}
+                      value={phoneDigits}
+                      onChange={(e) => setPhoneDigits(e.target.value.replace(/[^\d\s]/g, ""))}
+                      style={{ ...pageStyles.input, marginBottom: 0, flex: 1, minWidth: 0 }}
+                    />
+                  </div>
+                  <p style={pageStyles.hint}>We'll text you a one-time code. Standard message rates may apply.</p>
+                  <button type="submit" style={pageStyles.primaryButton} disabled={busy}>
+                    {busy ? "Sending..." : "Send code"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    aria-label="6-digit code"
+                    placeholder="6-digit code"
+                    maxLength={8}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                    style={{ ...pageStyles.input, textAlign: "center", letterSpacing: 6, fontSize: 20 }}
+                    autoFocus
+                  />
+                  <button type="submit" style={pageStyles.primaryButton} disabled={busy}>
+                    {busy ? "Checking..." : "Verify and sign in"}
+                  </button>
+                  <div style={pageStyles.otpLinks}>
+                    <button type="button" onClick={changeNumber} style={pageStyles.linkButton}>
+                      Change number
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resendCode}
+                      disabled={cooldown > 0 || busy}
+                      style={pageStyles.linkButton}
+                    >
+                      {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
+                    </button>
+                  </div>
+                </>
               )}
-              <button type="submit" style={pageStyles.primaryButton}>
-                {otpSent ? "Verify Code" : "Send OTP"}
-              </button>
             </form>
           )}
 
@@ -208,6 +349,17 @@ export default function SignIn() {
 }
 
 const pageStyles = {
+  phoneRow: { display: "flex", gap: 8, alignItems: "stretch" },
+  countrySelect: {
+    padding: "12px 8px", borderRadius: 10, border: "1px solid #E4E0D5", fontSize: 14,
+    backgroundColor: "#fff", color: "#2B2B24", boxSizing: "border-box", flexShrink: 0,
+  },
+  hint: { fontSize: 12.5, color: "#8A8A7C", margin: "8px 2px 6px", lineHeight: 1.5 },
+  otpLinks: { display: "flex", justifyContent: "space-between", gap: 8, marginTop: 14 },
+  linkButton: {
+    background: "none", border: "none", padding: "6px 2px", color: "#4B7A51", fontSize: 13,
+    cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3,
+  },
   infoText: {
     marginTop: 14, padding: "10px 12px", borderRadius: 8, background: "#EEF3EC",
     color: "#3B6340", fontSize: 14, lineHeight: 1.5,
@@ -220,7 +372,7 @@ const pageStyles = {
     display: "flex",
     justifyContent: "center",
     alignItems: "flex-start",
-    fontFamily: "sans-serif",
+    fontFamily: "var(--font-sans)",
   },
   glassCard: {
     maxWidth: 400,
@@ -243,7 +395,7 @@ const pageStyles = {
     margin: 0,
   },
   title: {
-    fontFamily: "Georgia, serif",
+    fontFamily: "var(--font-serif)",
     fontSize: 30,
     margin: "6px 0 4px 0",
     color: "#2B2B24",

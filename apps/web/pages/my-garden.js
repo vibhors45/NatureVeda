@@ -144,7 +144,7 @@ const styles = {
     maxWidth: 1000,
     margin: "0 auto",
     padding: "60px 24px",
-    fontFamily: "sans-serif",
+    fontFamily: "var(--font-sans)",
     color: "#2B2B24",
   },
   header: {
@@ -162,7 +162,7 @@ const styles = {
     color: "#4B7A51",
     fontWeight: 600,
   },
-  h1: { fontFamily: "Georgia, serif", fontSize: 32, margin: "8px 0" },
+  h1: { fontFamily: "var(--font-serif)", fontSize: 32, margin: "8px 0" },
   subtext: { color: "#6B6B5E", fontSize: 15, maxWidth: 420 },
   addButton: {
     padding: "12px 22px",
@@ -214,7 +214,7 @@ const styles = {
     color:
       status === "Growing" ? "#4B7A51" : status === "Harvested" ? "#3E5A9E" : "#D97742",
   }),
-  cardTitle: { fontFamily: "Georgia, serif", fontSize: 20, margin: "0 0 4px 0" },
+  cardTitle: { fontFamily: "var(--font-serif)", fontSize: 20, margin: "0 0 4px 0" },
   addedDate: { fontSize: 12, color: "#8A8A7C", marginBottom: 6 },
   careNote: { fontSize: 13, color: "#3D3D33", marginBottom: 14 },
   cardActions: { display: "flex", gap: 8 },

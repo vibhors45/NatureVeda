@@ -387,7 +387,7 @@ const styles = {
     maxWidth: 640,
     margin: "0 auto",
     padding: "60px 24px",
-    fontFamily: "sans-serif",
+    fontFamily: "var(--font-sans)",
     color: "#2B2B24",
   },
   eyebrow: {
@@ -397,7 +397,7 @@ const styles = {
     color: "#D97742",
     fontWeight: 600,
   },
-  h1: { fontFamily: "Georgia, serif", fontSize: 30, margin: "8px 0 16px 0" },
+  h1: { fontFamily: "var(--font-serif)", fontSize: 30, margin: "8px 0 16px 0" },
   subtext: { color: "#6B6B5E", fontSize: 14.5, lineHeight: 1.6, marginBottom: 16 },
   disclaimer: {
     padding: 14,

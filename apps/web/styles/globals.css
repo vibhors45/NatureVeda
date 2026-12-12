@@ -1,240 +1,193 @@
-/* Global responsive rules — mobile, tablet, desktop, and large-screen/TV.
-   Applied globally so every page (even ones using inline styles) gets
-   sensible base scaling, since inline styles alone can't do media queries. */
+/* ==========================================================================
+   NatureVeda design system
+   Theme: nature, Ayurveda, homeopathy, naturopathy. Calm greens, warm
+   cream, turmeric gold and clay accents, serif headings, soft motion.
+   Works on phones, tablets, laptops, monitors and TVs.
+   ========================================================================== */
 
-* {
-  box-sizing: border-box;
+:root {
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --green-900: #1F3D2A;
+  --green-800: #2F5D3A;
+  --green-700: #3B6340;
+  --green-600: #4B7A51;
+  --green-200: #CFE0CB;
+  --green-100: #E4EEE1;
+  --green-50: #F3F7F1;
+  --cream: #FBF8F0;
+  --sand: #F2ECDC;
+  --gold: #D9A441;
+  --clay: #C9764A;
+  --ink: #2B2B24;
+  --ink-soft: #55554A;
+  --ink-mute: #77776A;
+  --line: #E6E2D4;
+
+  --radius: 14px;
+  --shadow-sm: 0 2px 8px rgba(43, 43, 36, 0.06);
+  --shadow-md: 0 10px 30px rgba(43, 43, 36, 0.09);
+  --shadow-lg: 0 24px 60px rgba(31, 61, 42, 0.16);
 }
+
+* { box-sizing: border-box; }
 
 html {
-  /* Fluid base font size: scales between mobile and large screens instead
-     of jumping abruptly at breakpoints. */
-  font-size: clamp(15px, 1vw + 10px, 18px);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 76px;
 }
 
 body {
   margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  /* Safety net: nothing on the site should ever force horizontal
-     scroll (e.g. a long unbroken heading on a narrow phone), but this
-     guards against it regardless of the cause. */
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
   position: relative;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(169, 201, 164, 0.28), transparent 60%),
+    radial-gradient(1000px 600px at 100% 100%, rgba(217, 164, 65, 0.10), transparent 60%),
+    linear-gradient(180deg, var(--cream) 0%, #F6F8F1 100%);
+  background-attachment: fixed;
+  /* respect phone notches / rounded corners */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
-/* --- Ambient greenish background ---
-   A slow-shifting soft gradient plus two blurred glows drifting behind
-   all page content. Kept light/low-opacity on purpose: the site's pages
-   use white cards on a light background, so this stays a subtle ambient
-   layer rather than a full-color takeover (which would fight the
-   existing card contrast and readability). */
-body {
-  background: linear-gradient(
-    120deg,
-    #FBFBF8 0%,
-    #F3F7F1 30%,
-    #FBFBF8 55%,
-    #F0F5EC 80%,
-    #FBFBF8 100%
-  );
-  background-size: 300% 300%;
-  animation: bgGradientShift 28s ease-in-out infinite;
+h1, h2, h3, h4 { font-family: var(--font-serif); letter-spacing: -0.01em; }
+img, svg { max-width: 100%; }
+a { color: inherit; }
+::selection { background: var(--green-200); color: var(--green-900); }
+
+/* ---------- Focus: always visible for keyboard users ---------- */
+:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
-@keyframes bgGradientShift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+/* ---------- Buttons and links styled as buttons ----------
+   Pages style their own colors inline, so these rules only add the
+   behaviors inline styles can't: hover, press, focus and motion. */
+button, a[style*="background"], .btn-primary, .btn-ghost {
+  transition: transform .16s ease, box-shadow .2s ease, filter .2s ease, background-color .2s ease, border-color .2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  pointer-events: none;
-  will-change: transform;
+button:not(:disabled), a[style*="background"] { cursor: pointer; }
+button:not(:disabled):hover, a[style*="background"]:hover { filter: brightness(0.95); }
+button[style*="background"]:not(:disabled):hover,
+a[style*="background"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(47, 93, 58, 0.20);
 }
-
-body::before {
-  top: -10%;
-  left: -10%;
-  width: 45vw;
-  height: 45vw;
-  background: radial-gradient(circle, #A9C9A4 0%, transparent 70%);
-  animation: bgFloatOne 22s ease-in-out infinite;
+button:not(:disabled):active, a[style*="background"]:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: none;
 }
+button:disabled { cursor: not-allowed; opacity: 0.65; }
 
-body::after {
-  bottom: -15%;
-  right: -10%;
-  width: 50vw;
-  height: 50vw;
-  background: radial-gradient(circle, #7FA98A 0%, transparent 70%);
-  animation: bgFloatTwo 26s ease-in-out infinite;
+/* ---------- Form fields ---------- */
+input, textarea, select {
+  font-family: inherit;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
 }
-
-@keyframes bgFloatOne {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(6vw, 4vh) scale(1.1); }
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--green-600) !important;
+  box-shadow: 0 0 0 3px rgba(75, 122, 81, 0.18);
 }
+input::placeholder, textarea::placeholder { color: #9A9A8C; }
 
-@keyframes bgFloatTwo {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-5vw, -5vh) scale(1.08); }
+/* ---------- Subtle, quiet scrollbar ---------- */
+* { scrollbar-width: thin; scrollbar-color: #B9CDB5 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #B9CDB5; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+
+/* ---------- Floating botanicals (rendered by components/Floaters.js) ---------- */
+.floaters {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
 }
-
-/* --- Floating leaves ---
-   Decorative leaf shapes (rendered as DOM nodes from _app.js, one
-   layer shared across every page) drifting slowly upward and side to
-   side. Pure CSS shape: a square with two opposite corners rounded
-   and rotated 45deg reads as a simple leaf silhouette. */
-.site-leaves {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.site-leaf {
-  position: absolute;
-  bottom: -10%;
-  width: 22px;
-  height: 22px;
-  background: #8FB58A;
-  opacity: 0.22;
-  border-radius: 0% 60% 0% 60%;
-  animation-name: leafDrift;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-@keyframes leafDrift {
-  0% {
-    transform: translateY(0) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% { opacity: 0.22; }
-  50% {
-    transform: translateY(-55vh) translateX(4vw) rotate(180deg);
-  }
-  90% { opacity: 0.22; }
-  100% {
-    transform: translateY(-115vh) translateX(-2vw) rotate(360deg);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body,
-  body::before,
-  body::after,
-  .site-leaf {
-    animation: none;
-  }
-}
-
-/* --- Splash screen ---
-   Brief full-screen overlay shown on first load, faded out and then
-   unmounted by _app.js after ~1.5s. */
-.splash-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #E8E2D0 0%, #D9E3D3 50%, #F0DCC0 100%);
-  transition: opacity 0.4s ease;
-  opacity: 1;
-}
-
-.splash-fade-out {
+.floater {
+  position: absolute; bottom: -12%;
+  width: var(--s); height: var(--s);
   opacity: 0;
-  pointer-events: none;
+  animation: floaterRise var(--d) linear var(--delay) infinite;
+  will-change: transform, opacity;
+}
+.floater > svg {
+  width: 100%; height: 100%; display: block; fill: var(--c);
+  animation: floaterSway calc(var(--d) / 5) ease-in-out var(--delay) infinite alternate;
+  transform-origin: 50% 50%;
+}
+@keyframes floaterRise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  8%   { opacity: var(--o); }
+  92%  { opacity: var(--o); }
+  100% { transform: translate3d(var(--x), -118vh, 0); opacity: 0; }
+}
+@keyframes floaterSway {
+  from { transform: rotate(-26deg) translateX(-10px); }
+  to   { transform: rotate(32deg) translateX(14px); }
+}
+@media (max-width: 760px) {
+  .floater:nth-child(n+8) { display: none; } /* fewer on phones: lighter and calmer */
 }
 
-.splash-logo {
-  width: 64px;
-  height: 64px;
-  margin-bottom: 14px;
-  object-fit: contain;
-}
+/* gentle bob for decorative chips (used on the homepage hero) */
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+@keyframes breathe { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.04); opacity: 1; } }
 
-.splash-title {
-  font-family: Georgia, serif;
-  font-size: 28px;
-  color: #2B2B24;
-  letter-spacing: 0.5px;
-  margin: 0;
-}
+/* ---------- Scroll reveal (see lib/useReveal.js) ---------- */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
 
-/* Any page content wrapper should never exceed a comfortable reading
-   width on very large screens/TVs, and should breathe more on mobile. */
-.page-container {
-  width: 100%;
-  padding-left: clamp(16px, 4vw, 40px);
-  padding-right: clamp(16px, 4vw, 40px);
+/* ---------- Splash screen ---------- */
+.splash-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(800px 500px at 50% 40%, #EEF3E8 0%, #DCE8D6 55%, #CFE0CB 100%);
+  transition: opacity 0.45s ease; opacity: 1;
 }
+.splash-fade-out { opacity: 0; pointer-events: none; }
+.splash-logo { width: 84px; height: 84px; margin-bottom: 16px; object-fit: contain; animation: breathe 2s ease-in-out infinite; }
+.splash-title { font-family: var(--font-serif); font-size: 30px; color: var(--green-900); letter-spacing: 0.5px; margin: 0; }
 
-/* --- Nav bar responsive behavior --- */
-.nav-bar {
-  flex-wrap: wrap;
-  gap: 12px;
+/* ---------- Layout helpers ---------- */
+/* Keep the footer at the bottom of the window on short pages */
+#__next { min-height: 100vh; display: flex; flex-direction: column; }
+#__next > .site-footer { margin-top: auto; }
+#__next > div:not(.floaters):not(.splash-screen) { flex: 0 0 auto; }
+.page-container { width: 100%; padding-left: clamp(16px, 4vw, 40px); padding-right: clamp(16px, 4vw, 40px); }
+@media (max-width: 480px) { .card-grid { gap: 12px !important; } }
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  /* 16px stops iOS Safari from zooming the page when a field is tapped */
+  input, select, textarea { font-size: 16px !important; }
 }
-
-@media (max-width: 640px) {
-  .nav-bar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .nav-links {
-    flex-direction: column;
-    gap: 10px !important;
-    width: 100%;
-  }
-}
-
-/* --- Card grids: reflow automatically, no per-breakpoint rules needed
-   thanks to auto-fill/minmax, but tighten gaps on small screens --- */
-@media (max-width: 480px) {
-  .card-grid {
-    gap: 12px !important;
-  }
-}
-
-/* --- Large screens / TV (10-foot UI consideration) ---
-   Scale up spacing and type so content is comfortably readable from a
-   distance, and keep a max content width so lines don't stretch too wide. */
-@media (min-width: 1600px) {
-  .page-container {
-    max-width: 1400px;
-    margin: 0 auto;
-  }
-  body {
-    font-size: 1.15rem;
-  }
-}
-
-@media (min-width: 2200px) {
-  /* True large-display/TV range */
-  body {
-    font-size: 1.4rem;
-  }
-  .page-container {
-    max-width: 1700px;
-  }
-}
-
-/* --- Touch target sizing on touch devices --- */
 @media (pointer: coarse) {
-  button,
-  input,
-  a.nav-link {
-    min-height: 44px;
-  }
+  button, input, select, textarea { min-height: 44px; }
+}
+
+/* ---------- Large monitors and TVs ----------
+   Most page styles use fixed pixel sizes, so `zoom` scales the whole
+   interface proportionally and keeps it readable from a distance. */
+@media (min-width: 1920px) { html { zoom: 1.2; } }
+@media (min-width: 2560px) { html { zoom: 1.5; } }
+@media (min-width: 3400px) { html { zoom: 2; } }
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .floater, .floater > svg, .splash-logo { animation: none !important; }
+  .floater { opacity: 0.18; bottom: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+@media print {
+  .floaters, .splash-screen, .nv-nav, .site-footer { display: none !important; }
 }

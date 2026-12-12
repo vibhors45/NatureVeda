@@ -186,7 +186,7 @@ const styles = {
     maxWidth: 560,
     margin: "0 auto",
     padding: "60px 24px",
-    fontFamily: "sans-serif",
+    fontFamily: "var(--font-sans)",
     color: "#2B2B24",
     textAlign: "center",
   },
@@ -197,7 +197,7 @@ const styles = {
     color: "#D97742",
     fontWeight: 600,
   },
-  h1: { fontFamily: "Georgia, serif", fontSize: 32, margin: "8px 0" },
+  h1: { fontFamily: "var(--font-serif)", fontSize: 32, margin: "8px 0" },
   subtext: { color: "#6B6B5E", fontSize: 15, marginBottom: 24 },
   uploadBox: {
     border: "1px dashed #C9C4B4",
@@ -258,7 +258,7 @@ const styles = {
     justifyContent: "space-between",
     alignItems: "center",
   },
-  predictionName: { fontFamily: "Georgia, serif", fontSize: 18, margin: 0 },
+  predictionName: { fontFamily: "var(--font-serif)", fontSize: 18, margin: 0 },
   confidenceTag: {
     fontSize: 12,
     padding: "4px 10px",

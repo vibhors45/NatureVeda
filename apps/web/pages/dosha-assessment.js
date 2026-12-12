@@ -296,7 +296,7 @@ const styles = {
     maxWidth: 600,
     margin: "60px auto",
     padding: "0 24px",
-    fontFamily: "Georgia, serif",
+    fontFamily: "var(--font-serif)",
   },
   heading: { fontSize: 28, marginBottom: 12 },
   subheading: { fontSize: 22, marginTop: 24, marginBottom: 8 },

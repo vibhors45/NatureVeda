@@ -162,10 +162,10 @@ const s = {
   },
   card: {
     width: "100%", maxWidth: 440, background: "#fff", borderRadius: 18, padding: 24,
-    fontFamily: "sans-serif", boxShadow: "0 20px 50px rgba(0,0,0,0.25)", outline: "none",
+    fontFamily: "var(--font-sans)", boxShadow: "0 20px 50px rgba(0,0,0,0.25)", outline: "none",
     boxSizing: "border-box",
   },
-  title: { fontFamily: "Georgia, serif", fontSize: 21, margin: "0 0 10px", color: "#2B2B24" },
+  title: { fontFamily: "var(--font-serif)", fontSize: 21, margin: "0 0 10px", color: "#2B2B24" },
   text: { fontSize: 14.5, lineHeight: 1.6, color: "#55554A", margin: "0 0 18px" },
   row: { display: "flex", gap: 10, flexWrap: "wrap" },
   primary: {

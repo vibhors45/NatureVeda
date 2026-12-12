@@ -143,7 +143,7 @@ const styles = {
     maxWidth: 1100,
     margin: "0 auto",
     padding: "60px 24px",
-    fontFamily: "sans-serif",
+    fontFamily: "var(--font-sans)",
     color: "#2B2B24",
   },
   header: { textAlign: "center", marginBottom: 32 },
@@ -155,7 +155,7 @@ const styles = {
     fontWeight: 600,
   },
   h1: {
-    fontFamily: "Georgia, serif",
+    fontFamily: "var(--font-serif)",
     fontSize: 36,
     margin: "8px 0",
   },
@@ -215,7 +215,7 @@ const styles = {
     color: "#6B6B5E",
   },
   cardTitle: {
-    fontFamily: "Georgia, serif",
+    fontFamily: "var(--font-serif)",
     fontSize: 22,
     margin: "0 0 4px 0",
   },

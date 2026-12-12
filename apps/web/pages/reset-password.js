@@ -38,8 +38,8 @@ export default function ResetPassword() {
   return (
     <div>
       <NavBar />
-      <div style={{ maxWidth: 420, margin: "0 auto", padding: "60px 24px", fontFamily: "sans-serif" }}>
-        <h1 style={{ fontFamily: "Georgia, serif", fontSize: 30, margin: "0 0 12px" }}>Set a new password</h1>
+      <div style={{ maxWidth: 420, margin: "0 auto", padding: "60px 24px", fontFamily: "var(--font-sans)" }}>
+        <h1 style={{ fontFamily: "var(--font-serif)", fontSize: 30, margin: "0 0 12px" }}>Set a new password</h1>
         {done ? (
           <p style={{ color: "#3B6340" }}>Password updated. Taking you to the home page...</p>
         ) : !ready ? (
