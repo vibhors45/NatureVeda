@@ -1,6 +1,9 @@
 import { useState } from "react";
 import NavBar from "../components/NavBar";
 import PlantImage from "../components/PlantImage";
+import { LoadingPanel, ErrorPanel } from "../components/Feedback";
+import { apiFetch } from "../lib/apiFetch";
+import { compressImage } from "../lib/compressImage";
 import { saveHistory } from "../lib/supabaseClient";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
@@ -27,39 +30,16 @@ export default function PlantScanner() {
     setError(null);
     setResult(null);
 
-    const formData = new FormData();
-    formData.append("file", file);
-
-    // Free-tier hosting (e.g. Render) can take 30-60s to wake up from
-    // sleep on the first request, so we give it real time instead of
-    // failing fast, and we tell the user what's actually happening.
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60000);
-
     try {
-      const res = await fetch(`${API_BASE}/api/plants/identify`, {
+      // Phone photos are large; shrinking first makes the upload much faster.
+      const upload = await compressImage(file, { maxSide: 1280, maxBytes: 1500 * 1024 });
+      const formData = new FormData();
+      formData.append("file", upload);
+
+      const res = await apiFetch(`${API_BASE}/api/plants/identify`, {
         method: "POST",
         body: formData,
-        signal: controller.signal,
       });
-      clearTimeout(timeoutId);
-
-      if (!res.ok) {
-        // Server responded, but with an error status -- this is a real
-        // backend problem (crash/timeout/OOM on this route), not the
-        // server being offline, so say so distinctly.
-        let detail = "";
-        try {
-          const body = await res.json();
-          detail = body.error || body.message || "";
-        } catch (parseErr) {
-          // response wasn't JSON (e.g. an HTML error page) -- ignore
-        }
-        throw new Error(
-          `Server error (${res.status})${detail ? `: ${detail}` : ""}`
-        );
-      }
-
       const data = await res.json();
       setResult(data);
 
@@ -74,27 +54,8 @@ export default function PlantScanner() {
         ).catch((e) => console.error("Failed to save scan history:", e));
       }
     } catch (err) {
-      clearTimeout(timeoutId);
       console.error("Plant scanner request failed:", err);
-
-      if (err.name === "AbortError") {
-        setError(
-          "The scan is taking longer than expected. The backend may be " +
-            "waking up from sleep (free hosting) -- please wait a moment " +
-            "and try again."
-        );
-      } else if (err.message && err.message.startsWith("Server error")) {
-        setError(
-          `${err.message}. The plant scanner service hit an error while ` +
-            "processing this image -- check the backend logs for details."
-        );
-      } else {
-        setError(
-          "Couldn't reach the scanner service at " + API_BASE + ". Check " +
-            "that the backend is deployed and reachable, and that " +
-            "NEXT_PUBLIC_API_BASE is set correctly."
-        );
-      }
+      setError({ kind: err.kind || "client" });
     } finally {
       setLoading(false);
     }
@@ -139,7 +100,8 @@ export default function PlantScanner() {
           </button>
         </div>
 
-        {error && <div style={styles.errorBox}>{error}</div>}
+        {loading && <LoadingPanel label="Identifying your plant..." />}
+        {error && <ErrorPanel error={error} onRetry={handleSubmit} onDismiss={() => setError(null)} />}
 
         {result && (result.error === "model_missing" || result.error === "identify_failed") && (
           <div style={styles.infoBox}>{result.message}</div>

@@ -2,6 +2,8 @@ import { useState } from "react";
 import Link from "next/link";
 import NavBar from "../components/NavBar";
 import PlantImage from "../components/PlantImage";
+import { LoadingPanel, ErrorPanel } from "../components/Feedback";
+import { apiFetch } from "../lib/apiFetch";
 import { saveHistory } from "../lib/supabaseClient";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
@@ -13,7 +15,7 @@ export default function SymptomChecker() {
   const [error, setError] = useState(null);
 
   async function handleSubmit(e) {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     if (!input.trim()) return;
 
     setLoading(true);
@@ -21,13 +23,11 @@ export default function SymptomChecker() {
     setResult(null);
 
     try {
-      const res = await fetch(`${API_BASE}/api/symptoms/check`, {
+      const res = await apiFetch(`${API_BASE}/api/symptoms/check`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: input }),
       });
-
-      if (!res.ok) throw new Error(`Server error (${res.status})`);
       const data = await res.json();
       setResult(data);
 
@@ -41,10 +41,8 @@ export default function SymptomChecker() {
         ).catch((e) => console.error("Failed to save symptom check history:", e));
       }
     } catch (err) {
-      setError(
-        "Couldn't reach the symptom checker service. Make sure the backend " +
-          "server is running at " + API_BASE + "."
-      );
+      console.error("Symptom checker request failed:", err);
+      setError({ kind: err.kind || "client" });
     } finally {
       setLoading(false);
     }
@@ -76,7 +74,8 @@ export default function SymptomChecker() {
         </button>
       </form>
 
-      {error && <div style={styles.errorBox}>{error}</div>}
+      {loading && <LoadingPanel label="Finding matching remedies..." />}
+      {error && <ErrorPanel error={error} onRetry={handleSubmit} onDismiss={() => setError(null)} />}
 
       {result && result.emergency && (
         <div style={styles.emergencyBox}>

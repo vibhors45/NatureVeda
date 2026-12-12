@@ -2,6 +2,9 @@ import { useState } from "react";
 import Link from "next/link";
 import NavBar from "../components/NavBar";
 import PlantImage from "../components/PlantImage";
+import { LoadingPanel, ErrorPanel } from "../components/Feedback";
+import { apiFetch } from "../lib/apiFetch";
+import { compressImage } from "../lib/compressImage";
 import { saveHistory } from "../lib/supabaseClient";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
@@ -12,12 +15,31 @@ export default function ReportScanner() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [expandedKey, setExpandedKey] = useState(null);
+  const [fileNote, setFileNote] = useState(null);
 
   function handleFileChange(e) {
-    setFile(e.target.files[0]);
+    const picked = e.target.files[0];
+    setFile(picked);
+    setFileNote(
+      picked && /\.pdf$/i.test(picked.name) && picked.size > 1024 * 1024
+        ? "This PDF is over 1 MB, and the free scanning service may reject it. If it fails, upload a photo of the report instead."
+        : null
+    );
     setResult(null);
     setError(null);
     setExpandedKey(null);
+  }
+
+  // The backend answers 200 with an error code when text recognition fails;
+  // turn that into something a visitor can act on.
+  function reportProblem(r) {
+    const msg = String(r.message || r.error || "");
+    if (/unsupported file type/i.test(msg)) return { kind: "client", title: "Unsupported file type", message: r.error };
+    if (/size|1024|too large|exceeds/i.test(msg))
+      return { kind: "toolarge", message: "The file is too big for the free scanning service. Take a clearer photo at a lower resolution, or use a PDF under 1 MB." };
+    if (/ocr\.space|apikey|rate|limit|time(d)? ?out|429|503/i.test(msg))
+      return { kind: "server", title: "The scanning service is busy", message: "The free text-recognition service didn't respond properly. Please try again in a minute." };
+    return { kind: "client", title: "We couldn't read this report", message: "Try a sharper, well-lit photo of a printed report, or upload the PDF." };
   }
 
   async function handleSubmit() {
@@ -27,11 +49,13 @@ export default function ReportScanner() {
     setResult(null);
     setExpandedKey(null);
 
-    const formData = new FormData();
-    formData.append("file", file);
-
     try {
-      const res = await fetch(`${API_BASE}/api/reports/scan`, {
+      // Shrink big phone photos so they upload fast and fit the OCR limit.
+      const upload = await compressImage(file, { maxSide: 2000, maxBytes: 950 * 1024 });
+      const formData = new FormData();
+      formData.append("file", upload);
+
+      const res = await apiFetch(`${API_BASE}/api/reports/scan`, {
         method: "POST",
         body: formData,
       });
@@ -50,10 +74,8 @@ export default function ReportScanner() {
         ).catch((e) => console.error("Failed to save report scan history:", e));
       }
     } catch (err) {
-      setError(
-        "Couldn't reach the report scanning service. Make sure the backend " +
-          "server is running at " + API_BASE + "."
-      );
+      console.error("Report scan request failed:", err);
+      setError({ kind: err.kind || "client" });
     } finally {
       setLoading(false);
     }
@@ -97,10 +119,13 @@ export default function ReportScanner() {
           </button>
         </div>
 
-        {error && <div style={styles.errorBox}>{error}</div>}
+        {fileNote && <p style={{ fontSize: 13.5, color: "#946200", background: "#FCF7EE", border: "1px solid #F0C37A", borderRadius: 10, padding: "10px 12px", lineHeight: 1.5 }}>{fileNote}</p>}
+
+        {loading && <LoadingPanel label="Reading your report..." />}
+        {error && <ErrorPanel error={error} onRetry={handleSubmit} onDismiss={() => setError(null)} />}
 
         {result && result.error && (
-          <div style={styles.errorBox}>{result.error}</div>
+          <ErrorPanel error={reportProblem(result)} onRetry={handleSubmit} onDismiss={() => setResult(null)} />
         )}
 
         {result && result.parsed_rows && (
