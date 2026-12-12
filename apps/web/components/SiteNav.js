@@ -205,6 +205,7 @@ export default function SiteNav() {
           border-bottom: 1px solid rgba(230, 226, 212, 0.9);
           font-family: var(--font-sans);
         }
+        .nv-nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, #6DBE5B 25%, #D9A441 60%, transparent); opacity: .7; }
         .nv-row {
           display: flex; align-items: center; justify-content: space-between;
           gap: 16px; padding: 10px 24px; max-width: 1200px; margin: 0 auto;
@@ -220,7 +221,7 @@ export default function SiteNav() {
           padding: 8px 12px; border-radius: 999px; background: none; border: none;
           cursor: pointer; font-family: inherit; display: inline-flex; align-items: center;
         }
-        .nv-link:hover, .nv-trigger[aria-expanded="true"] { background: #EEF3EC; }
+        .nv-link:hover, .nv-trigger[aria-expanded="true"] { background: var(--green-mint); }
         .nv-link:focus-visible, .nv-item:focus-visible, .nv-signin:focus-visible,
         .nv-burger:focus-visible, .nv-mobile-link:focus-visible {
           outline: 2px solid #4B7A51; outline-offset: 2px;
@@ -236,12 +237,12 @@ export default function SiteNav() {
           padding: 10px 12px; border-radius: 8px; color: #2B2B24;
           text-decoration: none; font-size: 14.5px;
         }
-        .nv-item:hover { background: #EEF3EC; color: #3B6340; }
+        .nv-item:hover { background: var(--green-mint); color: #2F5D3A; }
         .nv-signin {
           margin-left: 6px; padding: 8px 18px; border-radius: 999px;
-          background: #4B7A51; color: #fff; text-decoration: none; font-size: 14.5px;
+          background: linear-gradient(135deg, #3A8244, #2F5D3A); color: #fff; text-decoration: none; font-size: 14.5px;
         }
-        .nv-signin:hover { background: #3B6340; }
+        .nv-signin:hover { filter: brightness(1.05); }
         .nv-welcome { border: none; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; margin-left: 6px; }
         .nv-welcome-text { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .nv-panel-right { left: auto; right: 0; min-width: 190px; }

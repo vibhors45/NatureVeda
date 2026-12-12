@@ -16,6 +16,10 @@
   --green-200: #CFE0CB;
   --green-100: #E4EEE1;
   --green-50: #F3F7F1;
+  /* Fresh leaf green: a brighter, livelier green for accents and highlights */
+  --green-leaf: #6DBE5B;
+  --green-fresh: #3A8244;
+  --green-mint: #E3F3DC;
   --cream: #FBF8F0;
   --sand: #F2ECDC;
   --gold: #D9A441;
@@ -49,6 +53,7 @@ body {
   position: relative;
   background:
     radial-gradient(1200px 600px at 10% -10%, rgba(169, 201, 164, 0.28), transparent 60%),
+    radial-gradient(900px 500px at 90% 8%, rgba(109, 190, 91, 0.12), transparent 62%),
     radial-gradient(1000px 600px at 100% 100%, rgba(217, 164, 65, 0.10), transparent 60%),
     linear-gradient(180deg, var(--cream) 0%, #F6F8F1 100%);
   background-attachment: fixed;
@@ -60,7 +65,7 @@ body {
 h1, h2, h3, h4 { font-family: var(--font-serif); letter-spacing: -0.01em; }
 img, svg { max-width: 100%; }
 a { color: inherit; }
-::selection { background: var(--green-200); color: var(--green-900); }
+::selection { background: var(--green-mint); color: var(--green-900); }
 
 /* ---------- Focus: always visible for keyboard users ---------- */
 :focus-visible {
@@ -113,9 +118,38 @@ input[type="file"]::file-selector-button {
 input[type="file"]::file-selector-button:hover { background: var(--green-100); }
 
 /* ---------- Subtle, quiet scrollbar ---------- */
-* { scrollbar-width: thin; scrollbar-color: #B9CDB5 transparent; }
+* { scrollbar-width: thin; scrollbar-color: #A9D49C transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #B9CDB5; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb { background: #A9D49C; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+
+/* ---------- Fading nature photos (rendered by components/BackdropFader.js) ---------- */
+.backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; --bd-o: 0.2; }
+.bd-slide {
+  position: absolute; inset: -4%; background-size: cover; background-position: center;
+  opacity: 0; transition: opacity 3.2s ease-in-out;
+  filter: saturate(1.05) blur(0.6px);
+  animation: kenBurns 34s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+.bd-slide.on { opacity: var(--bd-o); }
+/* a soft cream-and-mint veil keeps text easy to read over any photo */
+.bd-veil {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(251, 248, 240, 0.62) 0%, rgba(251, 248, 240, 0.18) 38%, rgba(243, 247, 241, 0.55) 100%),
+    radial-gradient(900px 500px at 85% 15%, rgba(109, 190, 91, 0.14), transparent 65%);
+}
+@keyframes kenBurns { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.2%, -1%, 0); } }
+/* wide screens: photos show more at the sides and stay faint behind the content column */
+@media (min-width: 1000px) {
+  .bd-slide {
+    --bd-o: 0.34;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.35) 24%, rgba(0,0,0,.12) 50%, rgba(0,0,0,.35) 76%, #000 100%);
+    mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.35) 24%, rgba(0,0,0,.12) 50%, rgba(0,0,0,.35) 76%, #000 100%);
+  }
+  .bd-slide.on { opacity: 0.34; }
+}
+@media (max-width: 999px) { .bd-slide.on { opacity: 0.16; } }
 
 /* ---------- Floating botanicals (rendered by components/Floaters.js) ---------- */
 .floaters {
@@ -193,12 +227,13 @@ input[type="file"]::file-selector-button:hover { background: var(--green-100); }
 
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .floater, .floater > svg, .splash-logo { animation: none !important; }
+  .floater, .floater > svg, .splash-logo, .bd-slide { animation: none !important; }
+  .bd-slide { transition: none; }
   .floater { opacity: 0.18; bottom: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   * { scroll-behavior: auto !important; }
 }
 
 @media print {
-  .floaters, .splash-screen, .nv-nav, .site-footer { display: none !important; }
+  .backdrop, .floaters, .splash-screen, .nv-nav, .site-footer { display: none !important; }
 }

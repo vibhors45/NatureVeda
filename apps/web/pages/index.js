@@ -187,7 +187,7 @@ export default function Home() {
           </div>
 
           <div className="hero-art" aria-hidden="true">
-            <svg className="mandala m1" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="none" stroke="#4B7A51" strokeWidth="1.2" strokeDasharray="2 9" strokeLinecap="round" /></svg>
+            <svg className="mandala m1" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="none" stroke="#6DBE5B" strokeWidth="1.2" strokeDasharray="2 9" strokeLinecap="round" /></svg>
             <svg className="mandala m2" viewBox="0 0 400 400"><circle cx="200" cy="200" r="150" fill="none" stroke="#D9A441" strokeWidth="1.4" strokeDasharray="14 10" strokeLinecap="round" opacity="0.7" /></svg>
             <div className="hero-disc"><img src="/logo.png" alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /></div>
             <span className="orb o1">Plant ID</span>
@@ -272,8 +272,8 @@ export default function Home() {
           grid-template-columns: 1.15fr 0.85fr; gap: clamp(24px, 5vw, 56px); align-items: center;
         }
         .hero-chip {
-          display: inline-block; font-size: 13px; color: #2F5D3A; background: rgba(75,122,81,.12);
-          border: 1px solid rgba(75,122,81,.22); padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
+          display: inline-block; font-size: 13px; color: #2F5D3A; background: var(--green-mint);
+          border: 1px solid rgba(109,190,91,.45); padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
         }
         .hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.08; color: #1F3D2A; text-wrap: balance; }
         .shloka { font-family: var(--font-serif); font-size: 20px; color: #3B6340; margin: 20px 0 2px; }
@@ -308,11 +308,11 @@ export default function Home() {
         .stats-inner {
           max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr);
           background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-md);
-          overflow: hidden; transform: translateY(-50%); margin-bottom: -28px;
+          overflow: hidden; transform: translateY(-50%); margin-bottom: -28px; border-top: 3px solid #6DBE5B;
         }
         .stat { padding: 22px 16px; text-align: center; border-right: 1px solid var(--line); }
         .stat:last-child { border-right: none; }
-        .stat strong { display: block; font-family: var(--font-serif); font-size: clamp(28px, 3.4vw, 38px); color: #2F5D3A; line-height: 1.1; }
+        .stat strong { display: block; font-family: var(--font-serif); font-size: clamp(28px, 3.4vw, 38px); color: #2F6B3A; line-height: 1.1; }
         .stat span { font-size: 13.5px; color: #6F6F62; }
 
         .traditions { padding: clamp(36px, 6vw, 72px) 20px clamp(24px, 4vw, 48px); }
@@ -324,29 +324,29 @@ export default function Home() {
           background: rgba(255,255,255,.88); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
           transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
         }
-        .pillar:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #CFE0CB; }
+        .pillar:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #6DBE5B; }
         .pillar-icon {
-          width: 46px; height: 46px; border-radius: 12px; background: #E4EEE1; color: #2F5D3A;
+          width: 46px; height: 46px; border-radius: 12px; background: var(--green-mint); color: #2F7A3A;
           display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;
         }
         .pillar h3 { margin: 0 0 6px; font-size: 19px; color: #1F3D2A; }
         .pillar p { margin: 0; font-size: 14.5px; line-height: 1.65; color: #55554A; }
 
         .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #C9764A; margin-bottom: 10px; }
-        .kicker::before { content: ""; width: 22px; height: 2px; background: #D9A441; border-radius: 2px; }
+        .kicker::before { content: ""; width: 26px; height: 3px; background: linear-gradient(90deg, #6DBE5B, #D9A441); border-radius: 3px; }
 
         .btn-primary, .btn-ghost {
           display: inline-block; padding: 14px 26px; border-radius: 999px;
           text-decoration: none; font-size: 15.5px; font-weight: 700; line-height: 1.2;
         }
-        .btn-primary { background: linear-gradient(135deg, #4B7A51, #2F5D3A); color: #fff; box-shadow: 0 6px 16px rgba(47,93,58,.28); }
+        .btn-primary { background: linear-gradient(135deg, #3A8244, #2F5D3A); color: #fff; box-shadow: 0 6px 16px rgba(47,93,58,.28); }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(47,93,58,.32); }
         .btn-ghost { border: 1.5px solid #4B7A51; color: #2F5D3A; background: rgba(255,255,255,.6); }
         .btn-ghost:hover { background: #E4EEE1; transform: translateY(-2px); }
         .btn-primary:active, .btn-ghost:active { transform: translateY(1px); }
 
         .feature { scroll-margin-top: 72px; padding: clamp(44px, 7vw, 88px) 20px; background: transparent; }
-        .feature.alt { background: rgba(228, 238, 225, 0.5); border-top: 1px solid rgba(207,224,203,.6); border-bottom: 1px solid rgba(207,224,203,.6); }
+        .feature.alt { background: rgba(227, 243, 220, 0.5); border-top: 1px solid rgba(207,224,203,.6); border-bottom: 1px solid rgba(207,224,203,.6); }
         .feature-inner {
           max-width: 1080px; margin: 0 auto;
           display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center;

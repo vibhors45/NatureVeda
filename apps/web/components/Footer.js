@@ -62,7 +62,7 @@ export default function Footer() {
       </div>
 
       <style jsx global>{`
-        .site-footer { margin-top: 40px; flex-shrink: 0; background: #1F3D2A; color: #D9E6D5; font-family: var(--font-sans); }
+        .site-footer { margin-top: 40px; flex-shrink: 0; border-top: 3px solid #6DBE5B; background: #1F3D2A; color: #D9E6D5; font-family: var(--font-sans); }
         .ft-inner {
           max-width: 1080px; margin: 0 auto; padding: 48px 20px 28px;
           display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px;
@@ -70,7 +70,7 @@ export default function Footer() {
         .ft-logo { font-family: var(--font-serif); font-size: 24px; color: #fff; margin: 0 0 8px; }
         .ft-tag { margin: 0 0 12px; font-size: 14.5px; line-height: 1.65; color: #B9CFB4; max-width: 300px; }
         .ft-mail { color: #F0D9A0; font-size: 14.5px; word-break: break-all; }
-        .ft-h { margin: 0 0 12px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #9DBA98; }
+        .ft-h { margin: 0 0 12px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #8FD27D; }
         .ft-col { display: flex; flex-direction: column; }
         .ft-link { color: #E5EFE1; text-decoration: none; font-size: 14.5px; padding: 5px 0; width: fit-content; }
         .ft-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }

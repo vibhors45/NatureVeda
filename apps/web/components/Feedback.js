@@ -95,7 +95,7 @@ function FeedbackStyles() {
       .fb-time { color: #8A8A7C; }
       .fb-spinner {
         width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%;
-        border: 3px solid #DDE8D9; border-top-color: #4B7A51; animation: fbSpin .9s linear infinite;
+        border: 3px solid #DDE8D9; border-top-color: #6DBE5B; animation: fbSpin .9s linear infinite;
       }
       .fb-skeleton { flex-basis: 100%; display: grid; gap: 8px; margin-top: 4px; }
       .fb-skeleton span {

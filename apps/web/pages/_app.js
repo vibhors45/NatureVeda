@@ -3,6 +3,7 @@ import "../styles/globals.css";
 import Head from "next/head";
 import AuthEffects from "../components/AuthEffects";
 import Floaters from "../components/Floaters";
+import BackdropFader from "../components/BackdropFader";
 import Footer from "../components/Footer";
 import SiteNav from "../components/SiteNav";
 
@@ -58,7 +59,8 @@ export default function App({ Component, pageProps }) {
         </div>
       )}
 
-      {/* Shared floating botanicals layer, one instance for the whole app */}
+      {/* Shared ambient layers: fading nature photos, then floating botanicals on top */}
+      <BackdropFader />
       <Floaters />
 
       <SiteNav />

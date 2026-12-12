@@ -9,6 +9,7 @@ const PATHS = {
 
 const COLORS = {
   moss: "#6E9B6A",
+  leaf: "#6DBE5B",
   sage: "#A3C7A0",
   gold: "#E2B655",
   clay: "#D69773",
@@ -17,14 +18,14 @@ const COLORS = {
 
 const ITEMS = [
   { k: "leaf", c: "sage", left: "5%", s: 26, d: 34, delay: 0, x: "6vw", o: 0.42 },
-  { k: "slim", c: "moss", left: "16%", s: 18, d: 42, delay: 6, x: "-4vw", o: 0.34 },
+  { k: "slim", c: "leaf", left: "16%", s: 18, d: 42, delay: 6, x: "-4vw", o: 0.34 },
   { k: "petal", c: "rose", left: "27%", s: 20, d: 38, delay: 12, x: "5vw", o: 0.4 },
-  { k: "leaf", c: "moss", left: "38%", s: 30, d: 46, delay: 3, x: "-6vw", o: 0.3 },
+  { k: "leaf", c: "leaf", left: "38%", s: 30, d: 46, delay: 3, x: "-6vw", o: 0.3 },
   { k: "seed", c: "gold", left: "49%", s: 14, d: 36, delay: 16, x: "4vw", o: 0.5 },
-  { k: "slim", c: "sage", left: "58%", s: 24, d: 40, delay: 9, x: "-5vw", o: 0.4 },
+  { k: "slim", c: "leaf", left: "58%", s: 24, d: 40, delay: 9, x: "-5vw", o: 0.4 },
   { k: "petal", c: "gold", left: "68%", s: 18, d: 44, delay: 20, x: "6vw", o: 0.4 },
   { k: "leaf", c: "clay", left: "77%", s: 22, d: 37, delay: 5, x: "-4vw", o: 0.32 },
-  { k: "seed", c: "moss", left: "85%", s: 12, d: 33, delay: 14, x: "3vw", o: 0.45 },
+  { k: "seed", c: "leaf", left: "85%", s: 12, d: 33, delay: 14, x: "3vw", o: 0.45 },
   { k: "leaf", c: "sage", left: "92%", s: 28, d: 48, delay: 10, x: "-6vw", o: 0.36 },
   { k: "slim", c: "gold", left: "11%", s: 16, d: 52, delay: 24, x: "5vw", o: 0.32 },
   { k: "petal", c: "sage", left: "63%", s: 24, d: 50, delay: 28, x: "-3vw", o: 0.32 },
