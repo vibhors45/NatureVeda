@@ -2,6 +2,7 @@ import NavBar from "../components/NavBar";
 import useReveal from "../lib/useReveal";
 import Link from "next/link";
 import ContactSection from "../components/ContactSection";
+import HomeVisualStyles, { HeroDevice, HowItWorks, Demo, CtaBand } from "../components/HomeVisuals";
 
 // Each entry becomes one full-width section on the homepage, in this
 // order. `id` must match the ids listed in components/NavBar.js (FEATURES).
@@ -133,6 +134,19 @@ const KICKERS = {
   "dashboard": "Your records",
 };
 
+const ICONS = {
+  "plant-scanner": "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  "symptom-checker": "M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.3A8 8 0 1 1 21 12z",
+  "report-scanner": "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  "dosha-assessment": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3a4.5 4.5 0 0 0 0 9 4.5 4.5 0 0 1 0 9",
+  "explore-plants": "M12 2C6.5 5.5 3.5 11.5 5.5 20c6.8-1 12.2-5.8 13.5-14-2-1.8-4.6-3.2-7-4zM12 6c-1.6 3.4-2.8 7.2-3.6 11",
+  "yoga": "M12 20c-3-1-5-4-5-8 2 1 4 3 5 5 1-2 3-4 5-5 0 4-2 7-5 8zM12 4c2 2 3 5 0 9-3-4-2-7 0-9z",
+  "therapies": "M4 11h16a8 8 0 0 1-16 0zM14 11l5-6",
+  "homeopathy": "M12 2.5c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z",
+  "nearby-stores": "M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z",
+  "dashboard": "M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z",
+};
+
 const STATS = [
   ["61", "medicinal plants"],
   ["23", "yoga practices"],
@@ -186,15 +200,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="hero-art" aria-hidden="true">
-            <svg className="mandala m1" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="none" stroke="#6DBE5B" strokeWidth="1.2" strokeDasharray="2 9" strokeLinecap="round" /></svg>
-            <svg className="mandala m2" viewBox="0 0 400 400"><circle cx="200" cy="200" r="150" fill="none" stroke="#D9A441" strokeWidth="1.4" strokeDasharray="14 10" strokeLinecap="round" opacity="0.7" /></svg>
-            <div className="hero-disc"><img src="/logo.png" alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /></div>
-            <span className="orb o1">Plant ID</span>
-            <span className="orb o2">Dosha</span>
-            <span className="orb o3">Yoga</span>
-            <span className="orb o4">Reports</span>
-          </div>
+          <HeroDevice />
         </div>
       </header>
 
@@ -208,6 +214,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <HowItWorks />
 
       <section className="traditions" aria-labelledby="traditions-title">
         <div className="traditions-inner">
@@ -234,7 +242,7 @@ export default function Home() {
         <section key={s.id} id={s.id} className={"feature " + (i % 2 ? "alt" : "")}>
           <div className={"feature-inner " + (i % 2 ? "flip" : "")}>
             <div className="feature-text reveal">
-              <span className="kicker">{KICKERS[s.id]}</span>
+              <span className="kicker"><span className="kicker-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[s.id]} /></svg></span>{KICKERS[s.id]}</span>
               <h2>{s.title}</h2>
               <p className="lead">{s.lead}</p>
               <p className="body">{s.body}</p>
@@ -251,13 +259,16 @@ export default function Home() {
               </div>
             </div>
             <div className="feature-visual reveal">
-              <Visual kind={s.visual} />
+              <Demo kind={s.visual} />
             </div>
           </div>
         </section>
       ))}
 
+      <CtaBand />
+
       <ContactSection />
+      <HomeVisualStyles />
 
 
 
@@ -269,7 +280,7 @@ export default function Home() {
         .feature-inner > *, .hero-inner > * { min-width: 0; }
         .hero-inner {
           max-width: 1080px; margin: 0 auto; display: grid;
-          grid-template-columns: 1.15fr 0.85fr; gap: clamp(24px, 5vw, 56px); align-items: center;
+          grid-template-columns: 1.1fr 0.9fr; gap: clamp(24px, 5vw, 56px); align-items: center;
         }
         .hero-chip {
           display: inline-block; font-size: 13px; color: #2F5D3A; background: var(--green-mint);
@@ -332,8 +343,8 @@ export default function Home() {
         .pillar h3 { margin: 0 0 6px; font-size: 19px; color: #1F3D2A; }
         .pillar p { margin: 0; font-size: 14.5px; line-height: 1.65; color: #55554A; }
 
-        .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #C9764A; margin-bottom: 10px; }
-        .kicker::before { content: ""; width: 26px; height: 3px; background: linear-gradient(90deg, #6DBE5B, #D9A441); border-radius: 3px; }
+        .kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; color: #C9764A; margin-bottom: 10px; }
+        .kicker-ico { width: 28px; height: 28px; border-radius: 50%; background: var(--green-mint); color: #2F7A3A; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1px rgba(109,190,91,.4); }
 
         .btn-primary, .btn-ghost {
           display: inline-block; padding: 14px 26px; border-radius: 999px;
@@ -345,7 +356,7 @@ export default function Home() {
         .btn-ghost:hover { background: #E4EEE1; transform: translateY(-2px); }
         .btn-primary:active, .btn-ghost:active { transform: translateY(1px); }
 
-        .feature { scroll-margin-top: 72px; padding: clamp(44px, 7vw, 88px) 20px; background: transparent; }
+        .feature { scroll-margin-top: 72px; padding: clamp(40px, 6vw, 76px) 20px; background: transparent; }
         .feature.alt { background: rgba(227, 243, 220, 0.5); }
         .feature-inner {
           max-width: 1080px; margin: 0 auto;
@@ -390,7 +401,7 @@ export default function Home() {
           .hero-inner { grid-template-columns: minmax(0, 1fr); text-align: center; }
           .hero-sub, .hero-copy { margin-left: auto; margin-right: auto; }
           .hero-cta { justify-content: center; }
-          .hero-art { max-width: 320px; }
+          .hero-device { max-width: 340px; }
           .pillar-grid { grid-template-columns: 1fr 1fr; }
           .stats-inner { grid-template-columns: 1fr 1fr; transform: none; margin-bottom: 0; }
           .stat:nth-child(2) { border-right: none; }
@@ -413,119 +424,4 @@ export default function Home() {
       `}</style>
     </div>
   );
-}
-
-function Photo({ src, alt }) {
-  return (
-    <img
-      className="vis-photo"
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={(e) => {
-        e.currentTarget.style.visibility = "hidden";
-      }}
-    />
-  );
-}
-
-// Small illustrative previews. They show the shape of each feature's
-// result; they are examples, not live data.
-function Visual({ kind }) {
-  switch (kind) {
-    case "scanner":
-      return (
-        <div className="vis">
-          <Photo src="/plant-images/tulsi.jpg" alt="Tulsi leaves" />
-          <p className="vis-caption">Photo in, species out: Tulsi, with preparation, dosage and safety.</p>
-        </div>
-      );
-    case "symptom":
-      return (
-        <div className="vis">
-          <div className="bubble">mujhe sir dard ho raha hai aur thakaan hai</div>
-          <span className="chip">Ayurvedic plant</span>
-          <span className="chip warm">Homeopathic remedy</span>
-          <span className="chip cool">Yoga pose</span>
-          <p className="vis-caption">Example of the three kinds of guidance returned for one symptom.</p>
-        </div>
-      );
-    case "report":
-      return (
-        <div className="vis">
-          <div className="row"><span>LDL Cholesterol</span><span className="flag high">high</span></div>
-          <div className="row"><span>Hemoglobin</span><span className="flag ok">normal</span></div>
-          <div className="row"><span>TSH</span><span className="flag ok">normal</span></div>
-          <p className="vis-caption">Example. Flagged rows open into plant, homeopathy and yoga suggestions.</p>
-        </div>
-      );
-    case "dosha":
-      return (
-        <div className="vis">
-          <div className="dosha-card"><strong>Vata</strong><span>Air and space: movement, dryness, variability</span></div>
-          <div className="dosha-card"><strong>Pitta</strong><span>Fire and water: heat, sharpness, digestion</span></div>
-          <div className="dosha-card"><strong>Kapha</strong><span>Earth and water: structure, steadiness, softness</span></div>
-        </div>
-      );
-    case "plants":
-      return (
-        <div className="vis">
-          <div className="vis-grid">
-            <Photo src="/plant-images/tulsi.jpg" alt="Tulsi" />
-            <Photo src="/plant-images/neem.jpg" alt="Neem" />
-            <Photo src="/plant-images/hibiscus.jpg" alt="Hibiscus" />
-            <Photo src="/plant-images/turmeric.jpg" alt="Turmeric" />
-          </div>
-        </div>
-      );
-    case "yoga":
-      return (
-        <div className="vis">
-          <div className="vis-grid3">
-            <div><img src="/yoga-images/padmasana.svg" alt="Padmasana" loading="lazy" /><span>Padmasana</span></div>
-            <div><img src="/yoga-images/vrikshasana.svg" alt="Vrikshasana" loading="lazy" /><span>Vrikshasana</span></div>
-            <div><img src="/yoga-images/bhujangasana.svg" alt="Bhujangasana" loading="lazy" /><span>Bhujangasana</span></div>
-          </div>
-        </div>
-      );
-    case "therapy":
-      return (
-        <div className="vis">
-          <p className="kv"><b>Plant:</b> the herb the therapy is built on</p>
-          <p className="kv"><b>Preparation:</b> step-by-step method</p>
-          <p className="kv"><b>Dosage and duration:</b> how much, for how long</p>
-          <p className="kv"><b>Safety:</b> who should avoid it</p>
-        </div>
-      );
-    case "homeopathy":
-      return (
-        <div className="vis">
-          {["Arnica Montana", "Belladonna", "Nux Vomica", "Chamomilla", "Pulsatilla", "Rhus Toxicodendron"].map((r) => (
-            <span key={r} className="chip warm">{r}</span>
-          ))}
-          <p className="vis-caption">A few of the 30 remedies in the library.</p>
-        </div>
-      );
-    case "stores":
-      return (
-        <div className="vis">
-          <div className="row"><span>Pharmacies</span><span>within 5 km</span></div>
-          <div className="row"><span>Herbalist shops</span><span>within 5 km</span></div>
-          <div className="row"><span>Ayurvedic stores</span><span>within 5 km</span></div>
-          <p className="vis-caption">From open map data. Shows what is commonly available, not live stock.</p>
-        </div>
-      );
-    case "dashboard":
-      return (
-        <div className="vis">
-          <div className="row"><span>Plant scans</span><span>saved</span></div>
-          <div className="row"><span>Symptom checks</span><span>saved</span></div>
-          <div className="row"><span>Report scans</span><span>saved</span></div>
-          <div className="row"><span>Dosha results</span><span>saved</span></div>
-          <p className="vis-caption">Only you can see your history.</p>
-        </div>
-      );
-    default:
-      return null;
-  }
 }
