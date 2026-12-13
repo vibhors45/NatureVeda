@@ -88,7 +88,7 @@ export default function SymptomChecker() {
           <p style={styles.disclaimer}>{result.disclaimer}</p>
 
           {result.matches.map((match, i) => (
-            <div key={i} style={styles.matchCard}>
+            <div key={i} className="nv-card" style={styles.matchCard}>
               <div style={styles.matchHeader}>
                 <span style={styles.doshaTag}>{match.dosha_imbalance}</span>
                 <span style={styles.confidence}>

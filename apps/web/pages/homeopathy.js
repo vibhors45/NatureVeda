@@ -62,7 +62,7 @@ export default function HomeopathyRemedies() {
 
         <div style={styles.grid}>
           {filtered.map((r) => (
-            <div key={r.remedy_name} style={styles.card}>
+            <div key={r.remedy_name} className="nv-card" style={styles.card}>
               <h3 style={styles.cardTitle}>{r.remedy_name}</h3>
               <p style={styles.source}>{r.source_substance}</p>
               <p style={styles.symptoms}>{r.key_symptoms_indicated}</p>

@@ -120,7 +120,7 @@ function YogaCard({ asana, isOpen, onToggle }) {
   const benefits = (asana.benefits || "").split(",").map((b) => b.trim()).filter(Boolean);
 
   return (
-    <button style={styles.card} onClick={onToggle}>
+    <button className="nv-card" style={styles.card} onClick={onToggle}>
       <YogaImage name={asana.name} />
 
       <div style={styles.cardTags}>

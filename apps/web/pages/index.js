@@ -346,7 +346,7 @@ export default function Home() {
         .btn-primary:active, .btn-ghost:active { transform: translateY(1px); }
 
         .feature { scroll-margin-top: 72px; padding: clamp(44px, 7vw, 88px) 20px; background: transparent; }
-        .feature.alt { background: rgba(227, 243, 220, 0.5); border-top: 1px solid rgba(207,224,203,.6); border-bottom: 1px solid rgba(207,224,203,.6); }
+        .feature.alt { background: rgba(227, 243, 220, 0.5); }
         .feature-inner {
           max-width: 1080px; margin: 0 auto;
           display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center;
@@ -473,7 +473,7 @@ function Visual({ kind }) {
           <div className="vis-grid">
             <Photo src="/plant-images/tulsi.jpg" alt="Tulsi" />
             <Photo src="/plant-images/neem.jpg" alt="Neem" />
-            <Photo src="/plant-images/ashwagandha.jpg" alt="Ashwagandha" />
+            <Photo src="/plant-images/hibiscus.jpg" alt="Hibiscus" />
             <Photo src="/plant-images/turmeric.jpg" alt="Turmeric" />
           </div>
         </div>

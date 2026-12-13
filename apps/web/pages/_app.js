@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import "../styles/globals.css";
 import Head from "next/head";
+import { useRouter } from "next/router";
 import AuthEffects from "../components/AuthEffects";
 import Floaters from "../components/Floaters";
 import BackdropFader from "../components/BackdropFader";
+import BranchEdges from "../components/BranchEdges";
+import ScrollUI from "../components/ScrollUI";
 import Footer from "../components/Footer";
 import SiteNav from "../components/SiteNav";
 
 export default function App({ Component, pageProps }) {
+  const router = useRouter();
   // Brief splash screen on first load: visible, then fades out, then
   // unmounts entirely so it doesn't sit in the DOM (or block clicks)
   // after it's done.
@@ -61,10 +65,14 @@ export default function App({ Component, pageProps }) {
 
       {/* Shared ambient layers: fading nature photos, then floating botanicals on top */}
       <BackdropFader />
+      <BranchEdges />
       <Floaters />
+      <ScrollUI />
 
       <SiteNav />
-      <Component {...pageProps} />
+      <div key={router.pathname} className="page-fade">
+        <Component {...pageProps} />
+      </div>
       <Footer />
       <AuthEffects />
     </>

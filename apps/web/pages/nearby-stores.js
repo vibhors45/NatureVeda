@@ -338,7 +338,7 @@ export default function NearbyStores() {
             {places.length > 0 && (
               <div style={styles.list}>
                 {places.map((place, i) => (
-                  <div key={i} style={styles.placeCard}>
+                  <div key={i} className="nv-card" style={styles.placeCard}>
                     <div style={styles.placeHeader}>
                       <strong>{place.name}</strong>
                       <span style={styles.distanceTag}>

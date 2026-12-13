@@ -99,7 +99,7 @@ function PlantCard({ plant }) {
   const benefits = (plant.key_benefits || "").split(",").map((b) => b.trim()).filter(Boolean);
 
   return (
-    <div style={styles.card}>
+    <div className="nv-card" style={styles.card}>
       <PlantImage name={plant.name} style={{ marginBottom: 12 }} />
       <div style={styles.cardTags}>
         <span style={styles.tag}>{plant.dosha_effect}</span>

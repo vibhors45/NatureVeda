@@ -114,7 +114,7 @@ export default function ContactSection() {
       </div>
 
       <style jsx global>{`
-        .contact { scroll-margin-top: 72px; background: rgba(228, 238, 225, 0.5); border-top: 1px solid rgba(207,224,203,.6); padding: clamp(44px, 7vw, 88px) 20px; font-family: var(--font-sans); color: #2B2B24; }
+        .contact { scroll-margin-top: 72px; background: rgba(227, 243, 220, 0.5); padding: clamp(44px, 7vw, 88px) 20px; font-family: var(--font-sans); color: #2B2B24; }
         .contact-inner { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
         .contact h2 { font-family: var(--font-serif); font-size: clamp(28px, 4vw, 40px); margin: 0; }
         .contact-lead { font-size: 16px; color: #55554A; line-height: 1.6; margin: 12px 0 22px; max-width: 460px; }

@@ -1,15 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// Slowly crossfading nature photos behind every page, working together with
-// the floating leaves (components/Floaters.js). Photos load one at a time:
-// the next one is fetched only just before it is shown, so it stays light.
-// It stays still for people who prefer reduced motion and is skipped
-// entirely on data-saver connections.
+// Layered, living background:
+//   1. slowly crossfading nature photos with a gentle parallax on scroll
+//   2. drifting "sunlight" glow and a green tint that unifies every photo
+// It works together with BranchEdges (swaying branches) and Floaters
+// (drifting leaves). Photos load one at a time, just before they are shown.
+// Still for reduced motion, skipped entirely on data-saver connections.
 const IMAGES = [
   "/backdrops/vetiver.jpg",
-  "/backdrops/tulsi.jpg",
+  "/backdrops/gooseberry.jpg",
   "/backdrops/basil.jpg",
+  "/backdrops/sarsaparilla.jpg",
   "/backdrops/coriander.jpg",
+  "/backdrops/vacha.jpg",
   "/backdrops/lemongrass.jpg",
 ];
 const HOLD_MS = 10000;
@@ -24,13 +27,14 @@ function preload(src) {
 }
 
 export default function BackdropFader() {
-  const [loaded, setLoaded] = useState([]); // indexes whose photo is ready
+  const [loaded, setLoaded] = useState([]);
   const [active, setActive] = useState(-1);
+  const stageRef = useRef(null);
 
+  // photo cycling
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const saveData = navigator.connection && navigator.connection.saveData;
-    if (saveData) return;
+    if (navigator.connection && navigator.connection.saveData) return;
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let cancelled = false;
@@ -46,30 +50,54 @@ export default function BackdropFader() {
     }
 
     show(0).then(() => {
-      if (cancelled || reduced) return; // reduced motion: keep the first photo still
+      if (cancelled || reduced) return;
       timer = setInterval(async () => {
-        if (document.hidden) return; // don't change while the tab is in the background
+        if (document.hidden) return;
         const next = (current + 1) % IMAGES.length;
-        const ok = await show(next);
-        if (ok) current = next;
+        if (await show(next)) current = next;
       }, HOLD_MS);
     });
-
     return () => {
       cancelled = true;
       if (timer) clearInterval(timer);
     };
   }, []);
 
+  // parallax: the photo layer moves a little slower than the page
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    function onScroll() {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (stageRef.current) {
+          const y = Math.min(window.scrollY, 4000);
+          stageRef.current.style.transform = `translate3d(0, ${(-y * 0.07).toFixed(1)}px, 0)`;
+        }
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <div className="backdrop" aria-hidden="true">
-      {IMAGES.map((src, i) => (
-        <div
-          key={src}
-          className={"bd-slide" + (active === i ? " on" : "")}
-          style={loaded.includes(i) ? { backgroundImage: `url(${src})` } : undefined}
-        />
-      ))}
+      <div className="bd-stage" ref={stageRef}>
+        {IMAGES.map((src, i) => (
+          <div
+            key={src}
+            className={"bd-slide" + (active === i ? " on" : "")}
+            style={loaded.includes(i) ? { backgroundImage: `url(${src})` } : undefined}
+          />
+        ))}
+      </div>
+      <div className="bd-tint" />
+      <div className="bd-glow" />
       <div className="bd-veil" />
     </div>
   );

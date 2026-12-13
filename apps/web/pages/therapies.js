@@ -83,7 +83,7 @@ export default function Therapies() {
 
         <div className="card-grid" style={styles.grid}>
           {filtered.map((t, i) => (
-            <div key={i} style={styles.card}>
+            <div key={i} className="nv-card" style={styles.card}>
               {t.doshaImbalance && (
                 <span style={styles.doshaTag}>{t.doshaImbalance}</span>
               )}

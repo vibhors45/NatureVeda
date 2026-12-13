@@ -109,7 +109,7 @@ export default function MyGarden() {
 
         <div className="card-grid" style={styles.grid}>
           {garden.map((plant) => (
-            <div key={plant.id} style={styles.card}>
+            <div key={plant.id} className="nv-card" style={styles.card}>
               <span style={styles.statusTag(plant.status)}>
                 {plant.status}
               </span>
