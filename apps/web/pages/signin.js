@@ -83,16 +83,24 @@ export default function SignIn() {
     return p ? `${p.slice(0, p.length - 4).replace(/\d(?=\d*$)/g, (d, i) => (i > 3 ? "•" : d))}${p.slice(-4)}` : "";
   }
 
+  // Turns provider errors (Supabase / Twilio) into plain language. Visitors
+  // never see account or configuration details, only what they can act on.
   function friendlyPhoneError(message, step) {
     const m = String(message || "");
     if (/unsupported phone provider|phone.*not enabled|provider is not enabled|sms provider/i.test(m))
       return "Phone sign-in isn't switched on for this site yet. Please use Google or email for now.";
-    if (/rate limit|too many|security purposes|seconds/i.test(m))
+    if (/20003|authenticat|invalid username|auth token|credentials/i.test(m))
+      return "Text-message sign-in is temporarily unavailable. Please use Google or email for now.";
+    if (/21408|geo|permission to send|not enabled for the region|region/i.test(m))
+      return "Text messages can't be sent to this country yet. Please use Google or email.";
+    if (/rate limit|too many|security purposes|after \d+ seconds/i.test(m))
       return "Too many attempts. Please wait a minute and try again.";
     if (/unverified|trial|21608|21211|not a valid phone|invalid.*phone/i.test(m))
       return "This number can't receive a code right now. If the SMS service is in trial mode it only sends to verified numbers.";
     if (step === "verify" && /invalid|expired|token/i.test(m))
       return "That code is incorrect or has expired. Check it, or request a new code.";
+    if (step === "send" && /error sending|sms|otp|provider/i.test(m))
+      return "We couldn't send the code right now. Please try again in a moment, or use Google or email.";
     return m || "Something went wrong. Please try again.";
   }
 
@@ -286,6 +294,7 @@ export default function SignIn() {
                     />
                   </div>
                   <p style={pageStyles.hint}>We'll text you a one-time code. Standard message rates may apply.</p>
+                  {PHONE_DEMO_HINT && <p style={pageStyles.demoHint}>{PHONE_DEMO_HINT}</p>}
                   <button type="submit" style={pageStyles.primaryButton} disabled={busy}>
                     {busy ? "Sending..." : "Send code"}
                   </button>
@@ -348,12 +357,18 @@ export default function SignIn() {
   );
 }
 
+// Optional note shown on the phone tab, e.g. for a live demo. Set
+// NEXT_PUBLIC_PHONE_DEMO_HINT in Vercel (for example "Demo: +91 98765 43210, code 123456")
+// and remove it afterwards. Nothing shows when it isn't set.
+const PHONE_DEMO_HINT = process.env.NEXT_PUBLIC_PHONE_DEMO_HINT || "";
+
 const pageStyles = {
   phoneRow: { display: "flex", gap: 8, alignItems: "stretch" },
   countrySelect: {
     padding: "12px 8px", borderRadius: 10, border: "1px solid #E4E0D5", fontSize: 14,
     backgroundColor: "#fff", color: "#2B2B24", boxSizing: "border-box", flexShrink: 0,
   },
+  demoHint: { fontSize: 13, color: "#2F6B3A", background: "#E3F3DC", border: "1px solid rgba(109,190,91,.5)", borderRadius: 10, padding: "8px 12px", margin: "6px 0 10px", lineHeight: 1.5 },
   hint: { fontSize: 12.5, color: "#8A8A7C", margin: "8px 2px 6px", lineHeight: 1.5 },
   otpLinks: { display: "flex", justifyContent: "space-between", gap: 8, marginTop: 14 },
   linkButton: {
