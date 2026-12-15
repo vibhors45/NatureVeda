@@ -36,14 +36,9 @@ export default function SiteNav() {
   }, []);
 
   const meta = user?.user_metadata || {};
-  // Name from Google, else the start of the email, else the last digits of
-  // a phone number (phone sign-in has no name or email).
-  const phoneTail = user?.phone ? String(user.phone).replace(/\D/g, "").slice(-4) : "";
+  // Name from Google, else the start of the email address.
   const displayName = user
-    ? String(
-        meta.full_name || meta.name || (user.email || "").split("@")[0] ||
-          (phoneTail ? `••${phoneTail}` : "friend")
-      ).split(" ")[0]
+    ? String(meta.full_name || meta.name || (user.email || "").split("@")[0] || "friend").split(" ")[0]
     : "";
 
   async function logout() {

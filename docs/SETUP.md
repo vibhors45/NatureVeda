@@ -20,14 +20,9 @@
 - **Google**: In Supabase Dashboard > Authentication > Providers > Google,
   enable it and add your Google OAuth Client ID/Secret (create these free
   in Google Cloud Console under "APIs & Services > Credentials").
-- **Phone (OTP/SMS)**: Supabase requires a connected SMS provider (e.g.
-  Twilio) for phone auth to actually send OTP codes. **This is the one
-  piece that is not free** — Twilio charges per SMS sent (though it does
-  offer a small free trial credit). If cost is a concern right now, you
-  can launch with Google + Email only, and add phone sign-in once you're
-  ready to take on that cost, without changing any other code — the
-  phone auth functions in `supabaseClient.js` are already written and
-  will work as soon as a provider is connected.
+
+Phone/SMS sign-in is not part of this project: it needs a paid SMS provider,
+so sign-in is Google and email only.
 
 ## 2. Backend (FastAPI)
 
@@ -82,11 +77,9 @@ must be installed separately on your system (not just the Python wrapper):
 | Supabase (free tier) | Free |
 | Google OAuth | Free |
 | Email auth | Free |
-| Phone/SMS auth (Twilio) | Paid per SMS (small free trial credit available) |
 | TensorFlow / plant model training | Free (local or free Colab GPU) |
 | Sentence-Transformers | Free |
 | Tesseract OCR | Free |
 | Hosting (Vercel for web, free tier) | Free for small projects |
 
-No component requires a paid API key to get a working prototype running,
-except phone/SMS sign-in specifically.
+No component requires a paid API key to get a working prototype running.

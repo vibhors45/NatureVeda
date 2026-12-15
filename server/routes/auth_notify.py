@@ -95,7 +95,7 @@ def notify(authorization: Optional[str] = Header(None)):
     user = resp.json()
     email = user.get("email")
     if not email:
-        return {"sent": False, "reason": "no_email_on_account"}  # e.g. phone-only sign-in
+        return {"sent": False, "reason": "no_email_on_account"}
 
     last_sign_in = user.get("last_sign_in_at") or ""
     if _already_sent(user.get("id", ""), last_sign_in):

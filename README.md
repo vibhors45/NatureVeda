@@ -31,7 +31,7 @@ NatureVeda/
 - **Web**: Next.js
 - **Mobile**: React Native + Expo
 - **Backend**: FastAPI (Python)
-- **Database + Auth + Storage**: Supabase (Postgres, Google/email/phone auth, file storage)
+- **Database + Auth + Storage**: Supabase (Postgres, Google and email auth, file storage)
 - **Plant ID model**: MobileNetV2 transfer learning (trained in Keras, served as TensorFlow Lite for low memory)
 - **Symptom matching**: TF-IDF + cosine similarity, with Hinglish/Hindi phrase mapping (no GPU or large model needed)
 - **Report OCR**: OCR.space hosted API (set `OCR_SPACE_API_KEY`) plus a custom line-aware parser

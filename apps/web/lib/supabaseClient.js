@@ -25,7 +25,7 @@ const NOT_CONFIGURED_ERROR = {
   },
 };
 
-// --- Auth helper functions covering Google, email, and phone sign-in ---
+// --- Auth helper functions covering Google and email sign-in ---
 
 // Where Supabase sends people back to after Google sign-in or clicking an
 // email link. Uses the current site (so it works on Vercel and localhost);
@@ -67,18 +67,6 @@ export async function signUpWithEmail(email, password) {
 export async function signInWithEmail(email, password) {
   if (!supabase) return NOT_CONFIGURED_ERROR;
   return supabase.auth.signInWithPassword({ email, password });
-}
-
-// Phone auth: step 1, send OTP
-export async function signInWithPhone(phone) {
-  if (!supabase) return NOT_CONFIGURED_ERROR;
-  return supabase.auth.signInWithOtp({ phone });
-}
-
-// Phone auth: step 2, verify the OTP code the user received via SMS
-export async function verifyPhoneOtp(phone, token) {
-  if (!supabase) return NOT_CONFIGURED_ERROR;
-  return supabase.auth.verifyOtp({ phone, token, type: "sms" });
 }
 
 export async function signOut() {
